@@ -268,7 +268,10 @@ func (runtime *runtime) Observe(ctx context.Context, event *plugintype.Event) er
 	if !runtime.subscribed(event, plugintype.SubscribeModeObserver) {
 		return status.Error(codes.InvalidArgument, "未声明此观察订阅")
 	}
-	return fault.Protect("plugin.observe", func() error { return runtime.instance.(Observer).OnObserve(ctx, event) })
+	return fault.Protect("plugin.observe", func() error {
+		runtime.instance.(Observer).OnObserve(ctx, event)
+		return nil
+	})
 }
 
 // Consume 执行消费者回调并报告处理结果
@@ -282,8 +285,8 @@ func (runtime *runtime) Consume(ctx context.Context, event *plugintype.Event) (h
 		return false, status.Error(codes.InvalidArgument, "未声明此消费订阅")
 	}
 	err = fault.Protect("plugin.consume", func() error {
-		handled, err = runtime.instance.(Consumer).OnConsume(ctx, event)
-		return err
+		handled = runtime.instance.(Consumer).OnConsume(ctx, event)
+		return nil
 	})
 	return handled, err
 }

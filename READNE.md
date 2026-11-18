@@ -1,0 +1,99 @@
+# Golem SDK
+
+Golem SDK 为插件与 frame 提供公开 Go API 和跨进程数据契约，内部使用 HashiCorp go-plugin 与 gRPC 完成双向通信。插件只依赖 SDK 的公开包，不依赖 golem-core，也不需要直接使用内部 RPC 类型。
+
+以下是无配置、无业务能力依赖的最小插件，保存为独立插件模块的 `main.go`：
+
+```go
+package main
+
+import (
+	"log/slog"
+	"os"
+
+	"github.com/golemwx/sdk/plugin"
+	plugintype "github.com/golemwx/sdk/types/plugin"
+)
+
+// hello 提供最小插件声明
+type hello struct{}
+
+// Metadata 返回启动时固定的插件身份
+func (instance *hello) Metadata() *plugintype.Metadata {
+	return &plugintype.Metadata{ID: "hello", Name: "入门插件"}
+}
+
+// main 启动插件并将启动错误转换为非零退出状态
+func main() {
+	if err := plugin.Serve(&hello{}); err != nil {
+		slog.Error("插件启动失败", "error", err)
+		os.Exit(1)
+	}
+}
+```
+
+## 开始使用
+
+当前 `go.mod` 要求 Go `1.27.3`。在独立插件目录中，可先引用本地 SDK 源码，不需要假定已经发布了某个 SDK 版本：
+
+```powershell
+go mod init example.com/golem-plugin-hello
+go mod edit -require=github.com/golemwx/sdk@v0.0.0
+go mod edit -replace=github.com/golemwx/sdk=../golem-sdk
+```
+
+放入上述 `main.go` 后，整理依赖并构建：
+
+```powershell
+go mod tidy
+go build -o hello.exe .
+```
+
+`v0.0.0` 仅配合本地 `replace` 使用；示例假设插件与 SDK 仓库是同级目录，不同目录结构应相应调整本地路径。完整初始化顺序是 `Open → Initialize → 配置检查与安装（有配置时）→ Load → Enable`。`Open` 启动进程，内部自动 `Describe` 并登记共享服务，但不加载或启用业务；之后公开的 `Describe` 返回缓存声明的独立副本，不重复 RPC。
+
+[SDK 使用指南](docs/SDK使用指南.md) 包含可组合使用的插件示例、frame 初始化示例，以及配置保存、资源重载和路由职责的详细说明。
+
+## 已实现的公开入口
+
+| 包 | 用途 |
+| --- | --- |
+| `plugin` | 插件接口、两组可选生命周期、事件订阅、结构体命令、配置、`CapabilityProvider`、`LeaseExpirationHandler`、`Serve` |
+| `frame` | `NewServices` 创建共享服务集，`Open(ctx, path, services, callbacks)` 连接单个插件，`Client` 完成控制调用和业务投递，`AcquireInstanceLock` 获取 frame 实例锁 |
+| `business/message` | 消息发送、撤回的 `Ability`，以及现有消息类型变量 |
+| `business/cdn` | 文件、图片、视频 CDN 流式上传能力 |
+| `business/contact` | 联系人查询、备注、黑名单、删除及管理员查询的 `Ability` |
+| `business/chatroom` | 群成员查询的 `Ability` |
+| `session` | `Ability.Acquire`、`Renew`、`Release` 管理当前插件的联系人或整群租约 |
+| `capability` | `Ability.Call` 按全局名称调用其他插件能力，`MaxPayloadBytes` 限制载荷大小 |
+| `types/plugin`、`types/command` | 元数据、订阅、事件、命令描述与调用输入 |
+| `types/message`、`types/contact`、`types/chatroom` | 消息、联系人和群组公共数据 |
+| `types/session`、`types/capability` | `Lease` 及能力声明 `Spec`、请求 `Request`、结果 `Result` |
+| 根包 `sdk` | 现有事件主题常量 |
+
+配置句柄可以匿名嵌入，也可以放在导出的命名字段中，每个插件最多一个。`NewConfig` 返回错误，默认模板可以尚未满足 `required`，但首次正式安装仍必须通过校验。`Snapshot` 是独立工作副本；持久化修改应使用 `Update`。有变化的 `Update` 成功只表示保存完成且应用已受理，应用结果由 frame 后台任务报告。
+
+命令通过 Kong 结构体标签声明，`Run` 可以绑定调用 context、插件实例和 `*types/command.Invocation`。`owner` 身份由 frame 确认，SDK 在执行命令前检查范围。词法解析仅在 SDK 内部使用。观察与消费分别使用 `Observe`、`Consume`，消费链排序与继续策略由 frame 实现。
+
+frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的消息、联系人、群业务接口，再把同一个服务集传给所有插件的 `Open`。一个对象可以实现多个业务接口；服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
+
+租约以联系人 username 为目标，群租约覆盖整个群，不按发言成员拆分。插件必须显式续期，不能续期或释放其他插件的租约。`Client.Consume` 按入站 `Sender`、出站 `Receiver` 确定目标，在 RPC 前过滤其他租约持有者的消息；frame 路由也可查询 `Services.SessionHolder`，观察者与命令不受影响。自然到期先移除租约，再尽力调用原插件的 `OnLeaseExpired`，失败记录日志且不重试；主动释放、禁用、卸载、重载和断连清理不发送到期通知。
+
+全局能力通过 `CapabilityProvider` 声明和处理，调用时提交 `Name`、`Payload`、`Format`。同名能力按 `Metadata.Priority` 数值从小到大、同值按插件 ID 稳定排序，冲突写入警告日志。胜者未启用时返回 `codes.FailedPrecondition`，不切换到其他提供者；移除连接后重建索引。禁止经路由调用自身能力，请求和结果载荷各不超过 1 MiB，均须提供格式标识。
+
+跨进程错误使用 gRPC `codes`、`status`，通过 `status.Code(err)` 判断，包括取消与超时。调用预算由调用方 context 决定；内部能力转发有 30 秒兜底，到期通知有 10 秒兜底。插件日志汇入 frame 已配置的 `slog`。
+
+插件工作目录固定为 frame 可执行文件所在目录，实例锁位于旁边的隐藏 `.run/plugin-<ID>.lock`。frame 主进程通过 `frame.AcquireInstanceLock() (io.Closer, error)` 获取 `.run/frame.lock`，只在启动时获取一次，不能在每次 `Open` 时获取。SDK 不提供业务启动参数、附加环境变量或自定义目录等进程选项。
+
+SDK 已提供单插件连接和跨连接共享服务。普通消息队列、完整插件管理器、目录扫描、全局消息与命令路由仍需在 frame 仓库实现，配置文件组织、监听和应用状态展示也由接入方负责。配置应用失败不会自动回滚。独立消费模块的接入方式可参考 [插件测试夹具](frame/testdata/plugin/main.go)。
+
+## 文档与维护
+
+- [SDK 使用指南](docs/SDK使用指南.md)：以当前实现为依据的接入说明
+- [SDK 目录结构与代码组织设计](docs/SDK目录结构与代码组织设计.md)：架构目标和职责划分，包含尚未实现的内容
+- [SDK 实现方案](docs/SDK实现方案.md)：分阶段实施与验收计划
+
+修改 SDK 时应在本仓库核对 `go.mod`、公开签名与示例，格式化 Go 文件并执行对应验证。生成代码通过仓库的生成流程维护，不手工修改。普通代码改动的完整验证命令为 `go test ./...`，本机不运行 race 检查。
+
+## 许可证
+
+许可证全文见 [LICENSE](LICENSE)，采用 GNU GPL v3。

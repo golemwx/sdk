@@ -63,17 +63,15 @@ func (fixture *runtimeFixture) OnDisable(ctx context.Context) error {
 }
 
 // OnObserve 独立观察事件
-func (fixture *runtimeFixture) OnObserve(ctx context.Context, event *plugintype.Event) error {
-	return nil
-}
+func (fixture *runtimeFixture) OnObserve(ctx context.Context, event *plugintype.Event) {}
 
 // OnConsume 有意忽略取消，用于验证真实排空而不是仅等待网络超时
-func (fixture *runtimeFixture) OnConsume(ctx context.Context, event *plugintype.Event) (bool, error) {
+func (fixture *runtimeFixture) OnConsume(ctx context.Context, event *plugintype.Event) bool {
 	if fixture.entered != nil {
 		close(fixture.entered)
 		<-fixture.release
 	}
-	return true, nil
+	return true
 }
 
 // Send 提供测试消息能力
@@ -129,8 +127,17 @@ func TestRuntimeReload(test *testing.T) {
 	if err := runtime.Observe(context.Background(), event); err != nil {
 		test.Fatal(err)
 	}
-	consumed := make(chan error, 1)
-	go func() { _, err := runtime.Consume(context.Background(), event); consumed <- err }()
+	consumed := make(chan struct {
+		handled bool
+		err     error
+	}, 1)
+	go func() {
+		handled, err := runtime.Consume(context.Background(), event)
+		consumed <- struct {
+			handled bool
+			err     error
+		}{handled: handled, err: err}
+	}()
 	<-fixture.entered
 	oldPeriod := fixture.period
 	applied := make(chan error, 1)
@@ -143,8 +150,9 @@ func TestRuntimeReload(test *testing.T) {
 		test.Error("重载期间不能进入新调用")
 	}
 	close(fixture.release)
-	if err := <-consumed; err != nil {
-		test.Fatal(err)
+	result := <-consumed
+	if result.err != nil || !result.handled {
+		test.Fatalf("消费结果无效：%v %v", result.handled, result.err)
 	}
 	if err := <-applied; err != nil {
 		test.Fatal(err)
