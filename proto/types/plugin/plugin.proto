@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package plugin;
+
+import "google/protobuf/timestamp.proto";
+import "internal/patch/go.proto";
+import "types/capability/capability.proto";
+import "types/command/command.proto";
+import "types/message/message.proto";
+
+option go_package = "github.com/golemwx/sdk/types/plugin;plugintype";
+option (go.lint).all = true;
+
+// 事件订阅模式
+enum SubscribeMode {
+  SUBSCRIBE_MODE_UNSPECIFIED = 0; // 未知
+  SUBSCRIBE_MODE_OBSERVER = 1; // 观察者模式，仅观察事件，不影响路由与执行链
+  SUBSCRIBE_MODE_CONSUMER = 2; // 消费者模式，参与执行链，可返回消费结果
+}
+
+// 插件元数据
+message Metadata {
+  string id = 1; // 插件固定唯一标识
+  string name = 2; // 插件展示名称
+  string description = 3; // 面向使用者的业务说明
+  string author = 4; // 插件作者
+  string version = 5; // 插件展示版本，不参与握手、加载判断或能力路由
+  int32 priority = 6; // 优先级，数值越小越先执行
+  bool next = 7; // 成功消费后是否继续消费者链
+}
+
+// 插件订阅信息
+message Subscription {
+  SubscribeMode mode = 1; // 订阅模式
+  string topic = 2; // 事件主题
+}
+
+// 插件对外描述
+message Descriptor {
+  Metadata metadata = 1; // 固定元数据
+  repeated Subscription subscriptions = 2; // 订阅清单
+  .command.Spec commands = 3; // 命令树
+  bool has_config = 4; // 是否声明配置
+  bytes default_config = 5; // 默认配置模板
+  repeated .capability.Spec capabilities = 6; // 对外提供的全局能力
+  bool lease_expiration_handler = 7; // 是否处理专属租约到期通知
+}
+
+// 插件消息事件
+message Event {
+  string topic = 1; // 事件主题
+  .message.Message message = 2; // 消息事件数据
+  google.protobuf.Timestamp timestamp = 3; // 发生时间
+}

@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package contact;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/contact;contacttype";
+// 按 Go 习惯修正生成标识符
+option (go.lint).all = true;
+
+// 联系人种类
+enum Type {
+  TYPE_UNSPECIFIED = 0; // 未知类型
+  TYPE_SELF = 1; // 自己
+  TYPE_FRIEND = 2; // 好友
+  TYPE_CHATROOM = 3; // 群聊
+  TYPE_OFFICIAL = 4; // 公众号
+  TYPE_SPECIAL = 5; // 特殊账号
+}
+
+// 性别
+enum Gender {
+  GENDER_UNSPECIFIED = 0; // 未知
+  GENDER_MALE = 1; // 男性
+  GENDER_FEMALE = 2; // 女性
+}
+
+// 头像
+message Avatar {
+  string small = 1; // 小图
+  string large = 2; // 大图
+}
+
+// 联系人信息
+message Contact {
+  string username = 1; // 用户名
+  string nickname = 2; // 昵称
+  string remark = 3; // 备注
+  string alias = 4; // 微信号
+  Avatar avatar = 5; // 头像
+  Type type = 6; // 种类
+  oneof data {
+    Friend friend = 20; // 好友数据
+    Chatroom chatroom = 21; // 群组数据
+    Official official = 22; // 公众号数据
+  }
+}
+
+// 好友特有数据
+message Friend {
+  string country = 1; // 国家
+  string province = 2; // 省份
+  string city = 3; // 城市
+  Gender gender = 4; // 性别
+  string signature = 5; // 个性签名
+}
+
+// 群组特有数据
+message Chatroom {
+  string owner = 1; // 群主
+  uint32 member_count = 2; // 群成员数量
+  string announcement = 3; // 群公告
+}
+
+// Official 公众号特有数据
+message Official {}

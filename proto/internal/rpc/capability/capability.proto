@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package rpc.capability;
+
+import "internal/patch/go.proto";
+import "types/capability/capability.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/capability;capabilityrpc";
+option (go.lint).all = true;
+
+// frame 按全局能力名转发调用
+service Service {
+  rpc Call(Call.Request) returns (Call.Response);
+}
+
+message Call {
+  message Request {
+    .capability.Request request = 1; // 能力输入
+  }
+  message Response {
+    .capability.Result result = 1; // 能力输出
+  }
+}

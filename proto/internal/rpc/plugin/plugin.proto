@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package rpc.plugin;
+
+import "internal/patch/go.proto";
+import "types/capability/capability.proto";
+import "types/command/command.proto";
+import "types/plugin/plugin.proto";
+import "types/session/session.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/plugin;pluginrpc";
+option (go.lint).all = true;
+
+// 插件控制服务
+service PluginControlService {
+  rpc Describe(Describe.Request) returns (Describe.Response);
+  rpc Initialize(Initialize.Request) returns (Initialize.Response);
+  rpc CheckConfig(Config.Request) returns (Config.Response);
+  rpc ApplyConfig(Config.Request) returns (ApplyConfig.Response);
+  // CancelConfig 释放尚未开始应用的保存候选，不修改正式配置或文件
+  rpc CancelConfig(CancelConfig.Request) returns (CancelConfig.Response);
+  rpc Load(Load.Request) returns (Load.Response);
+  rpc Enable(Enable.Request) returns (Enable.Response);
+  rpc Disable(Disable.Request) returns (Disable.Response);
+  rpc Unload(Unload.Request) returns (Unload.Response);
+}
+
+// 插件业务服务
+service PluginBusinessService {
+  rpc Observe(Observe.Request) returns (Observe.Response);
+  rpc Consume(Consume.Request) returns (Consume.Response);
+  rpc Command(Command.Request) returns (Command.Response);
+  rpc Capability(Capability.Request) returns (Capability.Response);
+  rpc LeaseExpired(LeaseExpired.Request) returns (LeaseExpired.Response);
+}
+
+message Describe {
+  message Request {}
+  message Response {
+    .plugin.Descriptor descriptor = 1 [(go.field).name = "PluginDescriptor"]; // 插件声明
+  }
+}
+
+message Initialize {
+  message Request {
+    uint32 broker_id = 1; // frame 反向调用端点
+  }
+  message Response {}
+}
+
+message Config {
+  message Request {
+    bytes data = 1; // 完整配置段
+  }
+  message Response {
+    bool changed = 1; // 是否不同于正式配置
+  }
+}
+
+message Consume {
+  message Request {
+    .plugin.Event event = 1; // 事件
+  }
+  message Response {
+    bool handled = 1; // 是否成功处理
+  }
+}
+
+message Command {
+  message Request {
+    .command.Invocation invocation = 1; // 命令调用
+  }
+  message Response {
+    string text = 1; // 帮助文本
+  }
+}
+
+message ApplyConfig {
+  message Response {}
+}
+
+message CancelConfig {
+  message Request {
+    bytes data = 1; // 需要取消的完整候选
+  }
+  message Response {}
+}
+
+message Load {
+  message Request {}
+  message Response {}
+}
+
+message Enable {
+  message Request {}
+  message Response {}
+}
+
+message Disable {
+  message Request {}
+  message Response {}
+}
+
+message Unload {
+  message Request {}
+  message Response {}
+}
+
+message Observe {
+  message Request {
+    .plugin.Event event = 1; // 事件
+  }
+  message Response {}
+}
+
+message Capability {
+  message Request {
+    .capability.Request request = 1; // 能力输入
+  }
+  message Response {
+    .capability.Result result = 1; // 能力输出
+  }
+}
+
+message LeaseExpired {
+  message Request {
+    .session.Lease lease = 1; // 已撤销的过期租约
+  }
+  message Response {}
+}

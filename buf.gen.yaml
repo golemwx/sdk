@@ -1,0 +1,35 @@
+version: v2
+
+#managed:
+#  enabled: true
+#  # internal 传输契约显式声明 go_package，避免逐个文件 override
+#  disable:
+#    - file_option: go_package
+#      path: internal/rpc
+#    - file_option: go_package
+#      path: internal/types/plugin
+#  override:
+#    - file_option: go_package_prefix
+#      value: github.com/golemwx/sdk
+
+plugins:
+  # 使用本地 wrapper，按 Go 习惯修正生成标识符
+  - local: protoc-gen-go-patch
+    out: .
+    strategy: all
+    opt:
+      - plugin=go
+      - paths=import
+      - module=github.com/golemwx/sdk
+
+  # all=true 会改写嵌套消息名，gRPC 代码必须经过同一 wrapper
+  - local: protoc-gen-go-patch
+    out: .
+    strategy: all
+    opt:
+      - plugin=go-grpc
+      - paths=import
+      - module=github.com/golemwx/sdk
+
+inputs:
+  - directory: proto

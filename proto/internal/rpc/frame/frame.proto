@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package rpc.frame;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/frame;framerpc";
+option (go.lint).all = true;
+
+// frame 配置保存通道
+service ConfigService {
+  rpc Save(Save.Request) returns (Save.Response);
+}
+
+message Save {
+  message Request {
+    bytes data = 1; // 本连接所属插件的完整配置
+  }
+  message Response {}
+}

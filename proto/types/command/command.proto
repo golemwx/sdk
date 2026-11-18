@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package command;
+
+import "internal/patch/go.proto";
+import "types/message/message.proto";
+
+option go_package = "github.com/golemwx/sdk/types/command;commandtype";
+option (go.lint).all = true;
+
+// 命令执行范围
+enum Scope {
+  SCOPE_UNSPECIFIED = 0; // 未指定
+  SCOPE_USER = 1; // 普通用户
+  SCOPE_OWNER = 2; // 管理员
+}
+
+// 命令描述
+message Spec {
+  repeated Node roots = 1; // 主命令
+}
+
+// 命令节点
+message Node {
+  string name = 1; // 名称
+  repeated string aliases = 2; // 别名
+  string help = 3; // 帮助
+  Scope scope = 4; // 执行范围
+  repeated Argument arguments = 5; // 参数
+  repeated Node children = 6; // 子命令
+}
+
+// 命令参数
+message Argument {
+  string name = 1; // 名称
+  string short = 2; // 短参数
+  bool positional = 3; // 是否位置参数
+  string type = 4; // 类型
+  bool required = 5; // 是否必填
+  bool repeated = 6; // 是否可重复
+  string default = 7; // 默认值
+  repeated string values = 8; // 枚举值
+  string help = 9; // 帮助
+}
+
+// 一次命令调用
+message Invocation {
+  string raw = 1; // 原始命令文本
+  bool owner = 2; // frame 确认的管理员身份
+  .message.Message message = 3; // 来源消息
+}

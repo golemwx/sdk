@@ -1,0 +1,45 @@
+package business
+
+import (
+	"reflect"
+	"testing"
+)
+
+// TestRegistryClients 验证注册表中每个业务类型都有可注入的客户端
+func TestRegistryClients(test *testing.T) {
+	registrations := Registrations()
+	clients := NewClients(nil)
+	seen := make(map[reflect.Type]bool, len(registrations))
+	for _, registration := range registrations {
+		if registration.Interface == nil || registration.NewClient == nil || registration.RegisterServer == nil {
+			test.Fatalf("业务注册信息不完整：%+v", registration)
+		}
+		if seen[registration.Interface] {
+			test.Fatalf("业务接口重复注册：%s", registration.Interface)
+		}
+		seen[registration.Interface] = true
+
+		client, exists := clients[registration.Interface]
+		if !exists || client == nil || !reflect.TypeOf(client).Implements(registration.Interface) {
+			test.Fatalf("客户端未实现注册接口 %s：%T", registration.Interface, client)
+		}
+		if !Supports(registration.Interface) {
+			test.Fatalf("注册表未识别自身接口：%s", registration.Interface)
+		}
+	}
+	if len(clients) != len(registrations) {
+		test.Fatalf("客户端数量 %d 与注册数量 %d 不匹配", len(clients), len(registrations))
+	}
+}
+
+// TestRegistrationsReturnsCopy 验证调用方不能改写共享注册表
+func TestRegistrationsReturnsCopy(test *testing.T) {
+	original := Registrations()
+	if len(original) == 0 {
+		test.Fatal("业务注册表不能为空")
+	}
+	Registrations()[0] = Registration{}
+	if current := Registrations()[0].Interface; current != original[0].Interface {
+		test.Fatalf("修改副本影响了内部注册信息：%v", current)
+	}
+}

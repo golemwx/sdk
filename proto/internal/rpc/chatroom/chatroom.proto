@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package rpc.chatroom;
+
+import "internal/patch/go.proto";
+import "types/chatroom/chatroom.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/chatroom;chatroomrpc";
+option (go.lint).all = true;
+
+// 群组业务服务
+service Service {
+  rpc Members(Members.Request) returns (Members.Response);
+}
+
+message Members {
+  message Request {
+    string chatroom = 1; // 群标识
+  }
+  message Response {
+    repeated .chatroom.Member members = 1; // 群成员
+  }
+}

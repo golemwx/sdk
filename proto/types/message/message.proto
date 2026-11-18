@@ -1,0 +1,383 @@
+syntax = "proto3";
+
+package message;
+
+import "google/protobuf/timestamp.proto";
+import "internal/patch/go.proto";
+import "types/chatroom/chatroom.proto";
+import "types/contact/contact.proto";
+
+option go_package = "github.com/golemwx/sdk/types/message;messagetype";
+option (go.lint).all = true;
+
+// 消息方向
+enum Direction {
+  DIRECTION_UNSPECIFIED = 0; // 未知
+  DIRECTION_INBOUND = 1; // 入站消息
+  DIRECTION_OUTBOUND = 2; // 出站消息
+  DIRECTION_MUTUAL = 3; // 双向消息
+}
+
+// 消息种类
+message Type {
+  int32 code = 1; // 代号
+  string desc = 2; // 描述
+  string topic = 3; // 事件主题
+  Direction direction = 4; // 支持的消息方向
+}
+
+// 消息
+message Message {
+  int64 id = 1 [(go.field).name = 'ID']; // ID
+  Type type = 2; // 类型
+  Direction direction = 3; // 消息方向
+  contact.Contact sender = 4; // 发送者
+  contact.Contact receiver = 5; // 接收者
+  chatroom.Member member = 6; // 当发送者是群时的发言群成员
+  string content = 7; // 消息正文
+  string raw = 8; // 消息原文
+  google.protobuf.Timestamp timestamp = 9; // 消息时间
+
+  oneof data {
+    Text text = 20; // 文本
+    Emoji emoji = 21; // 表情包
+    Image image = 22; // 图片
+    Voice voice = 23; // 语音
+    Video video = 24; // 视频
+    NameCard name_card = 25; // 个人名片
+    Position position = 26; // 位置
+    AppCard app_card = 27; // 应用卡片
+    Link link = 100; // 链接
+    File file = 101; // 文件
+    Quote quote = 102; // 引用
+    Music music = 103; // 音乐
+    Note note = 104; // 笔记
+    Record record = 105; // 聊天记录
+    MiniProgram mini_program = 106; // 小程序
+    Finder finder = 107; // 视频号
+    RedPacket red_packet = 108; // 红包
+    Transfer transfer = 109; // 转账
+    GroupCollection group_collection = 110; // 群收款
+  }
+}
+
+// 消息文本
+message Text {
+  string content = 1; // 正文
+  repeated string reminds = 2; // 提及的群成员列表
+}
+
+// 消息媒体
+message Media {
+  string file_id = 1; // CDN 文件 ID；朋友圈媒体中存放 file_url
+  string aes_key = 2; // CDN AES 密钥；朋友圈媒体中存放 file_key
+  string md5 = 3 [(go.field).name = 'MD5']; // 文件 MD5
+  int64 size = 4; // 文件大小，单位字节
+  string format = 5; // 文件格式
+  int32 file_type = 6; // CDN 文件类型
+  string head256_md5 = 7; // 文件头部最多 256 字节的 MD5
+  int32 encrypt_version = 8; // 加密版本
+  int32 width = 9; // 媒体宽度
+  int32 height = 10; // 媒体高度
+  string new_md5 = 11; // CDN 视频标识 MD5
+  string video_file_id = 12; // CDN 返回的额外视频标识
+}
+
+// 表情包
+message Emoji {
+  Media media = 1; // 媒体数据
+  string desc = 2; // 描述
+  string encrypt_url = 3; // 加密文件地址
+  string extern_md5 = 4 [(go.field).name = "ExternMD5"]; // 外部文件 MD5
+  string extern_url = 5; // 外部文件地址
+  int32 game_content = 6; // 游戏内容类型
+  int32 game_type = 7; // 游戏类型
+  int32 height = 8; // 高度
+  int32 show_reward_tips = 9; // 是否显示奖励提示
+  int32 type = 10; // 表情类型
+  int32 width = 11; // 宽度
+}
+
+// 图片
+message Image {
+  Media media = 1; // 媒体数据
+  Media thumb = 2; // 缩略图数据
+}
+
+// 语音
+message Voice {
+  Media media = 1; // 媒体数据
+  int32 duration = 2; // 时长/毫秒
+  optional int32 format = 3; // 格式：0=AMR, 1=SPEEX, 2=MP3, 3=WAVE, 4=SILK
+  optional string content = 4; // 语音文本
+}
+
+// 视频
+message Video {
+  Media media = 1; // 媒体数据
+  Media thumb = 2; // 缩略图数据
+  double duration = 3; // 时长，单位秒
+}
+
+// 个人名片
+message NameCard {
+  string username = 1; // 用户名或者v3
+  string alias = 2; // 微信号
+  string nickname = 3; // 昵称
+  optional int32 scene = 4; // 场景
+  optional string ticket = 5; // v4，加好友的票据
+  optional contact.Contact contact = 6; // 联系人信息
+}
+
+// 位置
+message Position {
+  string label = 1; // POI 标签
+  float lon = 2; // 经度
+  float lat = 3; // 纬度
+  string name = 4; // 名称
+  string poi_id = 5; // POI ID
+  int32 scale = 6; // 缩放层级
+  bool from_poi_list = 7; // 是否来自 POI 列表
+}
+
+// 其他尚未单独建模的应用消息
+message AppCard {
+  int32 type = 1; // 子类型
+  string xml = 2; // xml
+}
+
+// 支付类卡片的公共信息
+message PaymentCard {
+  string title = 1; // 标题
+  string description = 2; // 描述
+  string url = 3; // 页面地址
+  string thumb_url = 4; // 缩略图地址
+  string template_id = 5; // 模板 ID
+  string icon_url = 6; // 图标地址
+  string receiver_title = 7; // 接收方标题
+  string sender_title = 8; // 发送方标题
+  string scene_text = 9; // 场景说明
+  string sender_description = 10; // 发送方说明
+  string receiver_description = 11; // 接收方说明
+  string native_url = 12; // 原始支付地址
+  int32 scene_id = 13; // 场景 ID
+  int32 inner_type = 14; // 内部类型
+  google.protobuf.Timestamp invalid_time = 15; // 失效时间
+  string local_logo_icon = 16; // 本地图标名称
+}
+
+// 红包消息
+message RedPacket {
+  PaymentCard card = 1; // 红包卡片信息
+  string pay_message_id = 2; // 支付消息 ID
+  string sender_c2c_show_source_url = 3; // 发送方单聊展示素材地址
+  string sender_c2c_show_source_md5 = 4; // 发送方单聊展示素材 MD5
+  string receiver_c2c_show_source_url = 5; // 接收方单聊展示素材地址
+  string receiver_c2c_show_source_md5 = 6; // 接收方单聊展示素材 MD5
+  string receive_show_source_url = 7; // 领取页展示素材地址
+  string receive_show_source_md5 = 8; // 领取页展示素材 MD5
+  string detail_show_source_url = 9; // 详情页展示素材地址
+  string detail_show_source_md5 = 10; // 详情页展示素材 MD5
+  string corp_name = 11; // 企业名称
+  string cover_info = 12; // 封面信息
+}
+
+// 转账消息
+message Transfer {
+  string title = 1; // 标题
+  string description = 2; // 描述
+  string url = 3; // 页面地址
+  string thumb_url = 4; // 缩略图地址
+  string to_username = 5; // 付款方用户名
+  string transaction_id = 6; // 交易 ID
+  string transfer_id = 7; // 转账 ID
+  google.protobuf.Timestamp invalid_time = 8; // 失效时间
+}
+
+// 群收款消息
+message GroupCollection {
+  PaymentCard card = 1; // 群收款卡片信息
+  GroupCollectionDetail detail = 2; // 群收款明细
+}
+
+// 群收款明细
+message GroupCollectionDetail {
+  string bill_no = 1; // 账单号
+  int32 type = 2; // 收款类型
+  string receiver_list = 3; // 接收方列表
+  string payer_list = 4; // 付款方列表
+  string customize_payer_list = 5; // 自定义付款方列表
+}
+
+// 链接
+message Link {
+  string title = 1; // 标题
+  string desc = 2; // 描述
+  string url = 3; // URL
+  optional string thumb_url = 4; // 缩略图URL
+}
+
+// 文件
+message File {
+  optional string name = 1; // 名称
+  optional string url = 2; // URL
+  Media media = 3; // CDN 上传后的媒体引用
+}
+
+// 引用
+message Quote {
+  int32 type = 1; // 原消息类型
+  int64 server_id = 2; // 原消息服务端 ID
+  string sender = 3; // 原消息发送者
+  string chat_user = 4; // 原消息所属会话用户
+  string display_name = 5; // 原消息发送者显示名称
+  string content = 6; // 原消息正文
+  string msg_source = 7; // 原消息来源信息
+  google.protobuf.Timestamp create_time = 8; // 原消息创建时间
+}
+
+// 音乐
+message Music {
+  string app_id = 1; // 应用 ID
+  string title = 2; // 标题
+  string description = 3; // 描述
+  string artist = 4; // 歌手
+  string album = 5; // 专辑
+  string url = 6; // 音乐页面地址
+  string audio_url = 7; // 音频地址
+  string cover_url = 8; // 封面地址
+  string lyric = 9; // 歌词
+  string mid = 10; // 音乐 ID
+  int32 duration = 11; // 时长/秒
+}
+
+// 笔记
+message Note {
+  string title = 1; // 标题
+  string description = 2; // 描述
+  string author = 3; // 作者
+  string editor = 4; // 编辑者
+  google.protobuf.Timestamp edit_time = 5; // 编辑时间
+  Media html = 6; // HTML 媒体
+  repeated RecordItem items = 7; // 笔记条目
+}
+
+// 聊天记录
+message Record {
+  string title = 1; // 标题
+  string description = 2; // 描述
+  int32 from_scene = 3; // 来源场景
+  bool is_chat_room = 4; // 是否为群聊记录
+  repeated RecordItem items = 5; // 聊天记录条目
+}
+
+// 聊天记录条目
+message RecordItem {
+  google.protobuf.Timestamp create_time = 1; // 创建时间
+  string data_id = 2; // 数据 ID
+  string data_source_id = 3; // 数据来源 ID
+  int32 datatype = 4; // 数据类型
+  string description = 5; // 描述
+  string html_id = 6; // HTML 中的条目 ID
+  int64 local_id = 7; // 本地消息 ID
+  string message_uuid = 8; // 消息 UUID
+  string new_msg_id = 9; // 新消息 ID
+  string sender = 10; // 发送者
+  RecordSource source = 11; // 来源
+  string source_head_url = 12; // 来源头像地址
+  string source_name = 13; // 来源名称
+  string source_time = 14; // 来源时间
+  string title = 15; // 标题
+  Message message = 16; // 消息内容
+}
+
+// 聊天记录来源
+message RecordSource {
+  string from_user = 1; // 来源用户
+  string hash_username = 2; // 哈希用户名
+  string real_chat_name = 3; // 实际会话名称
+}
+
+// 小程序
+message MiniProgram {
+  string title = 1; // 标题
+  string description = 2; // 描述
+  string url = 3; // 页面地址
+  string thumb_url = 4; // 缩略图地址
+  string username = 5; // 小程序用户名
+  string app_id = 6; // 小程序 ID
+  int32 app_service_type = 7; // 小程序服务类型
+  int32 single_page_mode_security_flag = 8; // 单页模式安全标志
+  MiniProgramVideoPageInfo video_page_info = 9; // 视频页信息
+}
+
+// 小程序视频页信息
+message MiniProgramVideoPageInfo {
+  int32 thumb_width = 1; // 缩略图宽度
+  int32 thumb_height = 2; // 缩略图高度
+  bool from_open_sdk = 3; // 是否来自 OpenSDK
+}
+
+// 视频号
+message Finder {
+  string object_id = 1; // 内容 ID
+  string object_nonce_id = 2; // 内容随机 ID
+  int32 feed_type = 3; // 内容类型
+  string nickname = 4; // 昵称
+  string avatar = 5; // 头像地址
+  string description = 6; // 描述
+  int32 media_count = 7; // 媒体数量
+  string live_id = 8; // 直播 ID
+  string username = 9; // 用户名
+  string auth_icon_url = 10; // 认证图标地址
+  int32 auth_icon_type = 11; // 认证图标类型
+  string contact_jump_info = 12; // 联系人跳转信息
+  int32 source_comment_scene = 13; // 来源评论场景
+  repeated FinderMedia media = 14; // 媒体列表
+  FinderMegaVideo mega_video = 15; // 长视频信息
+  int64 local_id = 16; // 本地 ID
+  int32 cover_effect_type = 17; // 封面效果类型
+  string cover_effect_text = 18; // 封面效果文字
+  string content_type = 19; // 内容格式
+  string share_ext_info = 20; // 分享扩展信息
+  string forward_source = 21; // 转发来源
+  string biz_username = 22; // 公众号用户名
+  string biz_nickname = 23; // 公众号昵称
+  string biz_avatar = 24; // 公众号头像地址
+  string biz_username_v2 = 25; // 公众号用户名
+  string biz_auth_icon_url = 26; // 公众号认证图标地址
+  int32 biz_auth_icon_type = 27; // 公众号认证图标类型
+  string ec_source = 28; // 电商来源
+  string share_byp_data = 29; // 分享透传数据
+  bool is_debug = 30; // 是否为调试内容
+  string title = 31; // 标题
+  string url = 32; // 内容地址
+}
+
+// 视频号媒体
+message FinderMedia {
+  string thumb_url = 1; // 缩略图地址
+  string full_cover_url = 2; // 完整封面地址
+  double video_play_duration = 3; // 视频时长/秒
+  string url = 4; // 媒体地址
+  string cover_url = 5; // 封面地址
+  int32 height = 6; // 高度
+  int32 media_type = 7; // 媒体类型
+  string full_clip_inset = 8; // 完整片段内嵌信息
+  int32 width = 9; // 宽度
+}
+
+// 视频号长视频
+message FinderMegaVideo {
+  string object_id = 1; // 内容 ID
+  string object_nonce_id = 2; // 内容随机 ID
+}
+
+// 消息发送回执
+message Receipt {
+  int64 id = 1 [(go.field).name = "ID"]; // ID
+  string receiver = 2; // 接收者
+  string client_id = 3; // 客户端id
+  optional Media media = 4; // 媒体数据
+  google.protobuf.Timestamp timestamp = 5; // 时间戳
+}

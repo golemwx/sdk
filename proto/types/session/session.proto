@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package session;
+
+import "google/protobuf/timestamp.proto";
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/session;sessiontype";
+option (go.lint).all = true;
+
+// 联系人或整个群的独占会话租约
+message Lease {
+  string id = 1; // frame 签发的租约标识
+  string target = 2; // 联系人 username，群也是联系人
+  google.protobuf.Timestamp expires_at = 3; // 到期时间，仅显式 Renew 延长
+}

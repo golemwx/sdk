@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package rpc.contact;
+
+import "internal/patch/go.proto";
+import "types/contact/contact.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/contact;contactrpc";
+option (go.lint).all = true;
+
+// 联系人业务服务
+service ContactService {
+  rpc Get(Key.Request) returns (Contact.Response);
+  rpc List(List.Request) returns (List.Response);
+  rpc SetRemark(SetRemark.Request) returns (SetRemark.Response);
+  rpc Search(Key.Request) returns (Contact.Response);
+  rpc BlacklistAdd(Key.Request) returns (Blacklist.Response);
+  rpc BlacklistRemove(Key.Request) returns (Blacklist.Response);
+  rpc Delete(Key.Request) returns (Delete.Response);
+  rpc GetOwner(GetOwner.Request) returns (Contact.Response);
+}
+
+message Key {
+  message Request {
+    string key = 1; // 查询键
+  }
+}
+
+message Contact {
+  message Response {
+    .contact.Contact contact = 1; // 联系人
+  }
+}
+
+message List {
+  message Request {}
+  message Response {
+    repeated .contact.Contact contacts = 1; // 联系人列表
+  }
+}
+
+message SetRemark {
+  message Request {
+    string key = 1; // 联系人查询键
+    string remark = 2; // 新备注
+  }
+  message Response {
+    int32 code = 1; // 状态码，0 为成功
+    string message = 2; // 提示信息
+  }
+}
+
+message Blacklist {
+  message Response {
+    int32 code = 1; // 状态码，0 为成功
+    string message = 2; // 提示信息
+  }
+}
+
+message Delete {
+  message Response {
+    int32 code = 1; // 状态码，0 为成功
+    string message = 2; // 提示信息
+  }
+}
+
+message GetOwner {
+  message Request {}
+}

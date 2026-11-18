@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package cdn;
+
+import "google/protobuf/timestamp.proto";
+import "internal/patch/go.proto";
+import "types/message/message.proto";
+
+option go_package = "github.com/golemwx/sdk/types/cdn;cdntype";
+option (go.lint).all = true;
+
+// 图片和视频 CDN 上传用途
+enum UploadPurpose {
+  UPLOAD_PURPOSE_UNSPECIFIED = 0; // 未指定，按聊天用途处理
+  UPLOAD_PURPOSE_CHAT = 1; // 普通聊天消息使用的媒体
+  UPLOAD_PURPOSE_RECORD = 2; // 笔记或聊天记录条目使用的媒体
+}
+
+// 文件 CDN 上传参数
+message FileUploadMetadata {
+  string name = 1; // 文件名
+  string content_type = 2; // MIME 类型
+  int64 size = 3; // 数据流的准确字节数
+}
+
+// 图片 CDN 上传参数
+message ImageUploadMetadata {
+  UploadPurpose purpose = 1; // 图片用途
+  string content_type = 2; // MIME 类型
+  int64 size = 3; // 数据流的准确字节数
+}
+
+// 视频 CDN 上传参数
+message VideoUploadMetadata {
+  UploadPurpose purpose = 1; // 视频用途
+  string content_type = 2; // MIME 类型
+  int64 size = 3; // 视频数据流的准确字节数
+  int64 thumbnail_size = 4; // 可选自定义封面大小，单位字节
+  string thumbnail_content_type = 5; // 自定义封面的 MIME 类型
+}
+
+// 文件 CDN 上传结果
+message FileUploadResult {
+  .message.Media media = 1; // 可用于文件消息或记录条目的媒体
+  bool hit_md5 = 2; // 是否命中已有 MD5 资源
+}
+
+// 图片 CDN 上传结果
+message ImageUploadResult {
+  .message.Media media = 1; // 正文媒体
+  .message.Media thumb = 2; // 缩略图媒体
+  bool hit_md5 = 3; // 是否命中已有 MD5 资源
+  int64 new_msg_id = 4; // CDN 上传生成的新消息 ID
+  google.protobuf.Timestamp create_time = 5; // CDN 上传创建时间
+}
+
+// 视频 CDN 上传结果
+message VideoUploadResult {
+  .message.Media media = 1; // 视频媒体
+  .message.Media thumb = 2; // 封面媒体
+  double duration = 3; // 视频时长，单位秒
+  bool hit_md5 = 4; // 是否命中已有 MD5 资源
+  int64 new_msg_id = 5; // CDN 上传生成的新消息 ID
+}
+
+// 朋友圈图片 CDN 上传参数
+message MomentsImageUploadMetadata {
+  int64 size = 1; // 图片数据流的准确字节数
+}
+
+// 朋友圈视频 CDN 上传参数
+message MomentsVideoUploadMetadata {
+  int64 size = 1; // 视频数据流的准确字节数
+  int64 thumbnail_size = 2; // 可选自定义封面大小，单位字节
+}
+
+// 朋友圈图片 CDN 上传结果
+message MomentsImageUploadResult {
+  .message.Media media = 1; // 图片媒体，file_id 存放图片 URL，aes_key 存放 file_key
+  .message.Media thumb = 2; // 缩略图媒体，file_id 存放缩略图 URL
+}
+
+// 朋友圈视频 CDN 上传结果
+message MomentsVideoUploadResult {
+  .message.Media media = 1; // 视频媒体，file_id 存放视频 URL，aes_key 存放 file_key
+  .message.Media thumb = 2; // 封面媒体，file_id 存放封面 URL
+  double duration = 3; // 视频时长，单位秒
+}
+
+// CDN 下载参数
+message DownloadMetadata {
+  .message.Media media = 1; // 待下载的媒体引用
+}

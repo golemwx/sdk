@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package chatroom;
+
+import "google/protobuf/timestamp.proto";
+import "internal/patch/go.proto";
+import "types/contact/contact.proto";
+
+option go_package = "github.com/golemwx/sdk/types/chatroom;chatroomtype";
+option (go.lint).all = true;
+
+// 群成员角色
+enum MemberRole {
+  MEMBER_ROLE_UNSPECIFIED = 0; // 未知
+  MEMBER_ROLE_OWNER = 1; // 群主
+  MEMBER_ROLE_ADMIN = 2; // 群管理
+  MEMBER_ROLE_MEMBER = 3; // 普通群成员
+}
+
+// 群成员
+message Member {
+  MemberRole role = 1; // 角色
+  string chatroom = 2; // 所属群
+  string username = 3; // 用户名
+  string nickname = 4; // 昵称
+  string remark = 5; // 备注
+  string display_name = 6; // 群内显示名称
+  string alias = 7; // 微信号
+  contact.Avatar avatar = 8; // 头像
+  string inviter = 9; // 邀请人
+  string country = 10; // 国家
+  string province = 11; // 省份
+  string city = 12; // 城市
+  string signature = 13; // 签名
+  string ticket = 14; // v4 ticket
+}
+
+// 群公告详情
+message Announcement {
+  string content = 1; // 正文
+  string editor = 2; // 编辑者
+  int32 version = 3; // 版本
+  int32 status = 4; // 状态
+  google.protobuf.Timestamp timestamp = 5; // 修改时间戳
+}

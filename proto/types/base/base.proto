@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package base;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/base;basetype";
+option (go.lint).all = true;

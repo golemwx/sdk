@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package rpc.cdn;
+
+import "internal/patch/go.proto";
+import "types/cdn/cdn.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/cdn;cdnrpc";
+option (go.lint).all = true;
+
+// CDN 媒体业务服务
+service Service {
+  rpc UploadFile(stream FileUpload.Request) returns (FileUpload.Response);
+  rpc UploadImage(stream ImageUpload.Request) returns (ImageUpload.Response);
+  rpc UploadVideo(stream VideoUpload.Request) returns (VideoUpload.Response);
+  rpc UploadMomentsImage(stream MomentsImageUpload.Request) returns (MomentsImageUpload.Response);
+  rpc UploadMomentsVideo(stream MomentsVideoUpload.Request) returns (MomentsVideoUpload.Response);
+  rpc DownloadImage(Download.Request) returns (stream Download.Response);
+  rpc DownloadVideo(Download.Request) returns (stream Download.Response);
+  rpc DownloadVideoCover(Download.Request) returns (stream Download.Response);
+  rpc DownloadFile(Download.Request) returns (stream Download.Response);
+}
+
+// CDN 上传数据段
+enum UploadPart {
+  UPLOAD_PART_UNSPECIFIED = 0; // 未指定
+  UPLOAD_PART_MEDIA = 1; // 正文媒体
+  UPLOAD_PART_THUMBNAIL = 2; // 视频封面
+}
+
+// 上传数据块
+message UploadChunk {
+  UploadPart part = 1; // 数据段类型
+  bytes data = 2; // 数据内容
+}
+
+// 文件上传
+message FileUpload {
+  message Request {
+    oneof data {
+      .cdn.FileUploadMetadata metadata = 1; // 上传元数据，仅首帧发送
+      UploadChunk chunk = 2; // 文件数据块
+    }
+  }
+  message Response {
+    .cdn.FileUploadResult result = 1; // 文件上传结果
+  }
+}
+
+// 图片上传
+message ImageUpload {
+  message Request {
+    oneof data {
+      .cdn.ImageUploadMetadata metadata = 1; // 上传元数据，仅首帧发送
+      UploadChunk chunk = 2; // 图片数据块
+    }
+  }
+  message Response {
+    .cdn.ImageUploadResult result = 1; // 图片上传结果
+  }
+}
+
+// 视频上传
+message VideoUpload {
+  message Request {
+    oneof data {
+      .cdn.VideoUploadMetadata metadata = 1; // 上传元数据，仅首帧发送
+      UploadChunk chunk = 2; // 视频或封面数据块
+    }
+  }
+  message Response {
+    .cdn.VideoUploadResult result = 1; // 视频上传结果
+  }
+}
+
+// 朋友圈图片上传
+message MomentsImageUpload {
+  message Request {
+    oneof data {
+      .cdn.MomentsImageUploadMetadata metadata = 1; // 上传元数据，仅首帧发送
+      UploadChunk chunk = 2; // 图片数据块
+    }
+  }
+  message Response {
+    .cdn.MomentsImageUploadResult result = 1; // 朋友圈图片上传结果
+  }
+}
+
+// 朋友圈视频上传
+message MomentsVideoUpload {
+  message Request {
+    oneof data {
+      .cdn.MomentsVideoUploadMetadata metadata = 1; // 上传元数据，仅首帧发送
+      UploadChunk chunk = 2; // 视频或封面数据块
+    }
+  }
+  message Response {
+    .cdn.MomentsVideoUploadResult result = 1; // 朋友圈视频上传结果
+  }
+}
+
+// CDN 媒体下载
+message Download {
+  message Request {
+    .cdn.DownloadMetadata metadata = 1; // CDN 下载参数
+  }
+  message Response {
+    bytes data = 1; // 解密后的媒体数据块
+  }
+}

@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package rpc.message;
+
+import "internal/patch/go.proto";
+import "types/message/message.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/message;messagerpc";
+option (go.lint).all = true;
+
+// 消息业务服务
+service Service {
+  rpc Send(Send.Request) returns (Send.Response);
+  rpc Revoke(Revoke.Request) returns (Revoke.Response);
+}
+
+message Send {
+  message Request {
+    .message.Message message = 1; // 消息
+  }
+  message Response {
+    .message.Receipt receipt = 1; // 发送回执
+  }
+}
+
+message Revoke {
+  message Request {
+    int64 id = 1; // 消息 ID
+    string receiver = 2; // 接收者
+  }
+  message Response {
+    int32 code = 1; // 状态码，0 为成功
+    string message = 2; // 提示信息
+  }
+}

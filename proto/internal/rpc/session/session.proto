@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package rpc.session;
+
+import "google/protobuf/duration.proto";
+import "internal/patch/go.proto";
+import "types/session/session.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/session;sessionrpc";
+option (go.lint).all = true;
+
+// frame 为已绑定插件提供会话租约
+service Service {
+  rpc Acquire(Acquire.Request) returns (Acquire.Response);
+  rpc Renew(Renew.Request) returns (Renew.Response);
+  rpc Release(Release.Request) returns (Release.Response);
+}
+
+message Acquire {
+  message Request {
+    string target = 1; // 联系人 username
+    google.protobuf.Duration ttl = 2; // 有效时长
+  }
+  message Response {
+    .session.Lease lease = 1; // 新租约
+  }
+}
+
+message Renew {
+  message Request {
+    string id = 1; // 已持有的租约标识
+    google.protobuf.Duration ttl = 2; // 从当前时间重新计算的有效时长
+  }
+  message Response {
+    .session.Lease lease = 1; // 续期后的租约
+  }
+}
+
+message Release {
+  message Request {
+    string id = 1; // 已持有的租约标识
+  }
+  message Response {}
+}

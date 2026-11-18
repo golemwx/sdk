@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package capability;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/capability;capabilitytype";
+option (go.lint).all = true;
+
+// 插件提供的全局能力声明
+message Spec {
+  string name = 1; // 全局能力名
+  string description = 2; // 能力说明及载荷格式约定
+}
+
+// 按全局能力名发起的调用
+message Request {
+  string name = 1; // 全局能力名
+  bytes payload = 2; // 请求载荷
+  string format = 3; // 载荷格式，例如 application/json
+}
+
+// 插件能力调用结果
+message Result {
+  bytes payload = 1; // 结果载荷
+  string format = 2; // 结果格式
+}
