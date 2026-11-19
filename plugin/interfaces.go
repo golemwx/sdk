@@ -5,6 +5,7 @@ import (
 	"context"
 
 	capabilitytype "github.com/golemwx/sdk/types/capability"
+	eventtype "github.com/golemwx/sdk/types/event"
 	plugintype "github.com/golemwx/sdk/types/plugin"
 	sessiontype "github.com/golemwx/sdk/types/session"
 )
@@ -33,12 +34,12 @@ type Subscriber interface {
 
 // Observer 接收独立观察投递
 type Observer interface {
-	OnObserve(ctx context.Context, event *plugintype.Event)
+	OnObserve(ctx context.Context, event *eventtype.Event)
 }
 
 // Consumer 参与消费者链并报告是否处理
 type Consumer interface {
-	OnConsume(ctx context.Context, event *plugintype.Event) bool
+	OnConsume(ctx context.Context, event *eventtype.Event) bool
 }
 
 // CommandProvider 提供结构体命令声明

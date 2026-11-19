@@ -65,18 +65,19 @@ go build -o hello.exe .
 | `business/chatroom` | 群成员查询的 `Ability` |
 | `session` | `Ability.Acquire`、`Renew`、`Release` 管理当前插件的联系人或整群租约 |
 | `capability` | `Ability.Call` 按全局名称调用其他插件能力，`MaxPayloadBytes` 限制载荷大小 |
-| `types/plugin`、`types/command` | 元数据、订阅、事件、命令描述与调用输入 |
+| `types/plugin`、`types/command` | 元数据、订阅、命令描述与调用输入 |
+| `types/event`、`types/system` | 通用 Event oneof 与机器人生命周期载荷 |
 | `types/message`、`types/contact`、`types/chatroom` | 消息、联系人和群组公共数据 |
 | `types/session`、`types/capability` | `Lease` 及能力声明 `Spec`、请求 `Request`、结果 `Result` |
-| 根包 `sdk` | 现有事件主题常量 |
+| `topic` | 带模块前缀的消息、系统、联系人、群主题常量与层级匹配 |
 
 配置句柄可以匿名嵌入，也可以放在导出的命名字段中，每个插件最多一个。`NewConfig` 返回错误，默认模板可以尚未满足 `required`，但首次正式安装仍必须通过校验。`Snapshot` 是独立工作副本；持久化修改应使用 `Update`。有变化的 `Update` 成功只表示保存完成且应用已受理，应用结果由 frame 后台任务报告。
 
-命令通过 Kong 结构体标签声明，`Run` 可以绑定调用 context、插件实例和 `*types/command.Invocation`。`owner` 身份由 frame 确认，SDK 在执行命令前检查范围。词法解析仅在 SDK 内部使用。观察与消费分别使用 `Observe`、`Consume`，消费链排序与继续策略由 frame 实现。
+命令通过 Kong 结构体标签声明，`Run` 可以绑定调用 context、插件实例和 `*types/command.Invocation`。`owner` 身份由 frame 确认，SDK 在执行命令前检查范围。词法解析仅在 SDK 内部使用。观察与消费统一使用 `*types/event.Event`，消息、系统、联系人和群载荷通过 oneof 提供，消费链排序与继续策略由 frame 实现。订阅 `topic.MessageAll` 会覆盖所有消息子主题，多条重叠订阅在同一模式只投递一次。
 
 frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的消息、联系人、群业务接口，再把同一个服务集传给所有插件的 `Open`。一个对象可以实现多个业务接口；服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
 
-租约以联系人 username 为目标，群租约覆盖整个群，不按发言成员拆分。插件必须显式续期，不能续期或释放其他插件的租约。`Client.Consume` 按入站 `Sender`、出站 `Receiver` 确定目标，在 RPC 前过滤其他租约持有者的消息；frame 路由也可查询 `Services.SessionHolder`，观察者与命令不受影响。自然到期先移除租约，再尽力调用原插件的 `OnLeaseExpired`，失败记录日志且不重试；主动释放、禁用、卸载、重载和断连清理不发送到期通知。
+租约以联系人 username 为目标，群租约覆盖整个群，不按发言成员拆分。插件必须显式续期，不能续期或释放其他插件的租约。`Client.Consume` 从消息、撤回、拍一拍或群载荷提取实际会话，在 RPC 前过滤其他租约持有者；系统和联系人事件没有聊天会话，正常消费。frame 路由也可查询 `Services.SessionHolder`，观察者与命令不受影响。自然到期先移除租约，再尽力调用原插件的 `OnLeaseExpired`，失败记录日志且不重试；主动释放、禁用、卸载、重载和断连清理不发送到期通知。
 
 全局能力通过 `CapabilityProvider` 声明和处理，调用时提交 `Name`、`Payload`、`Format`。同名能力按 `Metadata.Priority` 数值从小到大、同值按插件 ID 稳定排序，冲突写入警告日志。胜者未启用时返回 `codes.FailedPrecondition`，不切换到其他提供者；移除连接后重建索引。禁止经路由调用自身能力，请求和结果载荷各不超过 1 MiB，均须提供格式标识。
 

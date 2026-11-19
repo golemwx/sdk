@@ -8,9 +8,102 @@ import (
 	"time"
 
 	messageability "github.com/golemwx/sdk/business/message"
+	"github.com/golemwx/sdk/topic"
+	chatroomtype "github.com/golemwx/sdk/types/chatroom"
+	contacttype "github.com/golemwx/sdk/types/contact"
+	eventtype "github.com/golemwx/sdk/types/event"
 	messagetype "github.com/golemwx/sdk/types/message"
 	plugintype "github.com/golemwx/sdk/types/plugin"
+	systemtype "github.com/golemwx/sdk/types/system"
 )
+
+// eventFixture 记录独立观察与消费，用于验证所有业务事件共用入口
+type eventFixture struct {
+	observed int  // 观察调用次数
+	consumed int  // 消费调用次数
+	handled  bool // 本次处理结果
+}
+
+// Metadata 返回事件测试插件的固定声明
+func (fixture *eventFixture) Metadata() *plugintype.Metadata {
+	return &plugintype.Metadata{ID: "event-fixture"}
+}
+
+// Subscriptions 声明各业务根主题与重叠子主题，验证命中次数不影响投递次数
+func (fixture *eventFixture) Subscriptions() []*plugintype.Subscription {
+	var subscriptions []*plugintype.Subscription
+	for _, name := range []string{topic.MessageAll, topic.MessageText, topic.MessageSystem, topic.SystemAll, topic.ContactAll, topic.ChatroomAll, topic.ChatroomMemberAll} {
+		for _, mode := range []plugintype.SubscribeMode{plugintype.SubscribeModeObserver, plugintype.SubscribeModeConsumer} {
+			subscriptions = append(subscriptions, &plugintype.Subscription{Topic: name, Mode: mode})
+		}
+	}
+	return subscriptions
+}
+
+// OnObserve 记录独立观察回调
+func (fixture *eventFixture) OnObserve(ctx context.Context, event *eventtype.Event) {
+	fixture.observed++
+}
+
+// OnConsume 记录消费回调并返回指定结果
+func (fixture *eventFixture) OnConsume(ctx context.Context, event *eventtype.Event) bool {
+	fixture.consumed++
+	return fixture.handled
+}
+
+// TestRuntimeEvents 验证层级订阅去重、非消息事件消费及消费结果不影响观察
+func TestRuntimeEvents(test *testing.T) {
+	fixture := &eventFixture{}
+	runtime, err := newRuntime(fixture)
+	if err != nil {
+		test.Fatal(err)
+	}
+	runtime.enabled = true
+	events := []*eventtype.Event{
+		{Topic: topic.MessageText, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "hello"}}}}},
+		{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Pat{Pat: &messagetype.Pat{From: "alice", To: "bob"}}}}}}},
+		{Topic: topic.SystemStart, Data: &eventtype.Event_SystemStart{SystemStart: &systemtype.Start{}}},
+		{Topic: topic.SystemStop, Data: &eventtype.Event_SystemStop{SystemStop: &systemtype.Stop{}}},
+		{Topic: topic.ContactUpdated, Data: &eventtype.Event_ContactUpdated{ContactUpdated: &contacttype.Updated{}}},
+		{Topic: topic.ChatroomMemberJoined, Data: &eventtype.Event_ChatroomMemberJoined{ChatroomMemberJoined: &chatroomtype.MemberJoined{Chatroom: "room"}}},
+		{Topic: topic.ChatroomMemberLeft, Data: &eventtype.Event_ChatroomMemberLeft{ChatroomMemberLeft: &chatroomtype.MemberLeft{Chatroom: "room"}}},
+		// 入口只检查订阅，不新增主题载荷校验
+		{Topic: topic.ContactAdded, Data: &eventtype.Event_SystemStart{SystemStart: &systemtype.Start{}}},
+	}
+	for _, event := range events {
+		test.Run(event.Topic, func(test *testing.T) {
+			for _, handled := range []bool{false, true} {
+				fixture.handled = handled
+				observed, consumed := fixture.observed, fixture.consumed
+				if actual, err := runtime.Consume(test.Context(), event); err != nil || actual != handled {
+					test.Fatalf("消费结果 %v %v，期望 %v", actual, err, handled)
+				}
+				if err := runtime.Observe(test.Context(), event); err != nil {
+					test.Fatal(err)
+				}
+				if fixture.observed != observed+1 || fixture.consumed != consumed+1 {
+					test.Fatal("重叠订阅应在每种模式只调用一次")
+				}
+			}
+		})
+	}
+	observed, consumed := fixture.observed, fixture.consumed
+	if err := runtime.Observe(test.Context(), &eventtype.Event{Topic: "contact_extra::updated"}); err == nil {
+		test.Fatal("插件入口应拒绝未订阅主题")
+	}
+	if _, err := runtime.Consume(test.Context(), &eventtype.Event{Topic: "contact_extra::updated"}); err == nil {
+		test.Fatal("插件入口应拒绝未订阅主题")
+	}
+	if fixture.observed != observed || fixture.consumed != consumed {
+		test.Fatal("未订阅事件不能进入回调")
+	}
+	if err := runtime.Disable(test.Context()); err != nil {
+		test.Fatal(err)
+	}
+	if _, err := runtime.Consume(test.Context(), events[3]); err == nil {
+		test.Fatal("Stop 事件也须在 Disable 之前投递")
+	}
+}
 
 // runtimeFixture 提供命名配置、业务能力和可控的长回调
 type runtimeFixture struct {
@@ -63,10 +156,10 @@ func (fixture *runtimeFixture) OnDisable(ctx context.Context) error {
 }
 
 // OnObserve 独立观察事件
-func (fixture *runtimeFixture) OnObserve(ctx context.Context, event *plugintype.Event) {}
+func (fixture *runtimeFixture) OnObserve(ctx context.Context, event *eventtype.Event) {}
 
 // OnConsume 有意忽略取消，用于验证真实排空而不是仅等待网络超时
-func (fixture *runtimeFixture) OnConsume(ctx context.Context, event *plugintype.Event) bool {
+func (fixture *runtimeFixture) OnConsume(ctx context.Context, event *eventtype.Event) bool {
 	if fixture.entered != nil {
 		close(fixture.entered)
 		<-fixture.release
@@ -123,7 +216,7 @@ func TestRuntimeReload(test *testing.T) {
 		test.Fatal("命名能力字段未注入")
 	}
 	fixture.entered, fixture.release = make(chan struct{}), make(chan struct{})
-	event := &plugintype.Event{Topic: "message"}
+	event := &eventtype.Event{Topic: "message"}
 	if err := runtime.Observe(context.Background(), event); err != nil {
 		test.Fatal(err)
 	}
@@ -197,7 +290,7 @@ func TestRuntimeTimeoutDoesNotDrain(test *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		_, _ = runtime.Consume(context.Background(), &plugintype.Event{Topic: "message"})
+		_, _ = runtime.Consume(context.Background(), &eventtype.Event{Topic: "message"})
 	}()
 	<-fixture.entered
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)

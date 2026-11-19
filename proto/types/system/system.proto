@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package system;
+
+import "internal/patch/go.proto";
+import "types/contact/contact.proto";
+
+option go_package = "github.com/golemwx/sdk/types/system;systemtype";
+option (go.lint).all = true;
+
+// 机器人事件入口已启动
+message Start {}
+
+// 已获取登录二维码，等待用户扫码
+message Login {
+  bytes qr_code = 1 [(go.field).name = "QRCode"]; // 登录二维码原始图片数据
+  string qr_code_url = 2 [(go.field).name = "QRCodeURL"]; // 登录二维码展示地址
+}
+
+// 当前账号登录成功
+message LoggedIn {
+  .contact.Contact account = 1; // 当前登录账号的已知联系人资料
+}
+
+// 当前账号基础缓存完成初始化并开放业务入口
+message Ready {}
+
+// 账号登出原因
+enum LogoutReason {
+  LOGOUT_REASON_UNSPECIFIED = 0; // 原因未知
+  LOGOUT_REASON_REQUESTED = 1; // 主动登出
+  LOGOUT_REASON_SESSION_INVALID = 2; // 已确认登录会话失效
+}
+
+// 当前账号已登出
+message Logout {
+  LogoutReason reason = 1; // 已确认的登出原因
+}
+
+// 机器人开始正常停止
+message Stop {}

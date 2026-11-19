@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package contact;
+
+import "google/protobuf/field_mask.proto";
+import "internal/patch/go.proto";
+import "types/contact/contact.proto";
+
+option go_package = "github.com/golemwx/sdk/types/contact;contacttype";
+option (go.lint).all = true;
+
+// 联系人关系已新增
+message Added {
+  Contact contact = 1; // 新增关系对应的已知联系人资料
+}
+
+// 联系人业务资料已变化
+message Updated {
+  Contact before = 1; // 变化前的业务资料快照
+  Contact after = 2; // 合并并确认变化后的业务资料快照
+  google.protobuf.FieldMask changed_fields = 3; // 本次确认变化的公开业务字段路径
+}
+
+// 联系人关系已移除
+message Removed {
+  Contact contact = 1; // 移除前的已知资料，至少包含用户名
+}

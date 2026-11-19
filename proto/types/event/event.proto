@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package event;
+
+import "google/protobuf/timestamp.proto";
+import "internal/patch/go.proto";
+import "types/chatroom/events.proto";
+import "types/contact/events.proto";
+import "types/message/message.proto";
+import "types/system/system.proto";
+
+option go_package = "github.com/golemwx/sdk/types/event;eventtype";
+option (go.lint).all = true;
+
+// 机器人业务事件
+message Event {
+  string id = 1 [(go.field).name = "ID"]; // frame 分配的事件唯一标识
+  string topic = 2; // 具体事件主题
+  google.protobuf.Timestamp timestamp = 3; // frame 确认并形成业务事件的时间
+
+  oneof data {
+    .message.Message message = 10; // 聊天消息，包含微信系统提示
+    .system.Start system_start = 11; // 机器人启动
+    .system.Login system_login = 12; // 登录二维码已获取
+    .system.LoggedIn system_logged_in = 13; // 登录成功
+    .system.Ready system_ready = 14; // 账号业务就绪
+    .system.Logout system_logout = 15; // 账号登出
+    .system.Stop system_stop = 16; // 机器人开始停止
+    .contact.Added contact_added = 20; // 联系人新增
+    .contact.Updated contact_updated = 21; // 联系人资料变化
+    .contact.Removed contact_removed = 22; // 联系人移除
+    .chatroom.Joined chatroom_joined = 30; // 当前账号加入群
+    .chatroom.Left chatroom_left = 31; // 当前账号离开群
+    .chatroom.Updated chatroom_updated = 32; // 群资料变化
+    .chatroom.MemberJoined chatroom_member_joined = 33; // 其他成员加入群
+    .chatroom.MemberLeft chatroom_member_left = 34; // 其他成员离开群
+    .chatroom.MemberUpdated chatroom_member_updated = 35; // 群成员资料变化
+    .chatroom.AnnouncementUpdated chatroom_announcement_updated = 36; // 公告变化
+  }
+}

@@ -9,8 +9,10 @@ import (
 	"github.com/golemwx/sdk/capability"
 	"github.com/golemwx/sdk/internal/command"
 	"github.com/golemwx/sdk/internal/fault"
+	"github.com/golemwx/sdk/topic"
 	capabilitytype "github.com/golemwx/sdk/types/capability"
 	commandtype "github.com/golemwx/sdk/types/command"
+	eventtype "github.com/golemwx/sdk/types/event"
 	plugintype "github.com/golemwx/sdk/types/plugin"
 	sessiontype "github.com/golemwx/sdk/types/session"
 	"google.golang.org/grpc/codes"
@@ -245,13 +247,13 @@ func (runtime *runtime) begin(ctx context.Context) (func(), error) {
 	}, nil
 }
 
-// subscribed 判断本次投递是否属于插件声明的准确主题和模式
-func (runtime *runtime) subscribed(event *plugintype.Event, mode plugintype.SubscribeMode) bool {
+// subscribed 按层级主题与模式判断订阅，多条命中也只执行一次
+func (runtime *runtime) subscribed(event *eventtype.Event, mode plugintype.SubscribeMode) bool {
 	if event == nil {
 		return false
 	}
 	for _, subscription := range runtime.descriptor.Subscriptions {
-		if subscription.Mode == mode && subscription.Topic == event.Topic {
+		if subscription.Mode == mode && topic.Match(subscription.Topic, event.Topic) {
 			return true
 		}
 	}
@@ -259,7 +261,7 @@ func (runtime *runtime) subscribed(event *plugintype.Event, mode plugintype.Subs
 }
 
 // Observe 执行独立观察回调
-func (runtime *runtime) Observe(ctx context.Context, event *plugintype.Event) error {
+func (runtime *runtime) Observe(ctx context.Context, event *eventtype.Event) error {
 	done, err := runtime.begin(ctx)
 	if err != nil {
 		return err
@@ -275,7 +277,7 @@ func (runtime *runtime) Observe(ctx context.Context, event *plugintype.Event) er
 }
 
 // Consume 执行消费者回调并报告处理结果
-func (runtime *runtime) Consume(ctx context.Context, event *plugintype.Event) (handled bool, err error) {
+func (runtime *runtime) Consume(ctx context.Context, event *eventtype.Event) (handled bool, err error) {
 	done, err := runtime.begin(ctx)
 	if err != nil {
 		return false, err

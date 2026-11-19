@@ -10,10 +10,8 @@ import (
 	_ "github.com/golemwx/sdk/internal/patch"
 	capability "github.com/golemwx/sdk/types/capability"
 	command "github.com/golemwx/sdk/types/command"
-	message "github.com/golemwx/sdk/types/message"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -315,72 +313,11 @@ func (x *Descriptor) GetLeaseExpirationHandler() bool {
 	return false
 }
 
-// 插件消息事件
-type Event struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Topic         string                 `protobuf:"bytes,1,opt,name=topic,proto3" json:"topic,omitempty"`         // 事件主题
-	Message       *message.Message       `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`     // 消息事件数据
-	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // 发生时间
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Event) Reset() {
-	*x = Event{}
-	mi := &file_types_plugin_plugin_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Event) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Event) ProtoMessage() {}
-
-func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_types_plugin_plugin_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Event.ProtoReflect.Descriptor instead.
-func (*Event) Descriptor() ([]byte, []int) {
-	return file_types_plugin_plugin_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *Event) GetTopic() string {
-	if x != nil {
-		return x.Topic
-	}
-	return ""
-}
-
-func (x *Event) GetMessage() *message.Message {
-	if x != nil {
-		return x.Message
-	}
-	return nil
-}
-
-func (x *Event) GetTimestamp() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Timestamp
-	}
-	return nil
-}
-
 var File_types_plugin_plugin_proto protoreflect.FileDescriptor
 
 const file_types_plugin_plugin_proto_rawDesc = "" +
 	"\n" +
-	"\x19types/plugin/plugin.proto\x12\x06plugin\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17internal/patch/go.proto\x1a!types/capability/capability.proto\x1a\x1btypes/command/command.proto\x1a\x1btypes/message/message.proto\"\xb2\x01\n" +
+	"\x19types/plugin/plugin.proto\x12\x06plugin\x1a\x17internal/patch/go.proto\x1a!types/capability/capability.proto\x1a\x1btypes/command/command.proto\"\xb2\x01\n" +
 	"\bMetadata\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -401,11 +338,7 @@ const file_types_plugin_plugin_proto_rawDesc = "" +
 	"has_config\x18\x04 \x01(\bR\thasConfig\x12%\n" +
 	"\x0edefault_config\x18\x05 \x01(\fR\rdefaultConfig\x124\n" +
 	"\fcapabilities\x18\x06 \x03(\v2\x10.capability.SpecR\fcapabilities\x128\n" +
-	"\x18lease_expiration_handler\x18\a \x01(\bR\x16leaseExpirationHandler\"\x83\x01\n" +
-	"\x05Event\x12\x14\n" +
-	"\x05topic\x18\x01 \x01(\tR\x05topic\x12*\n" +
-	"\amessage\x18\x02 \x01(\v2\x10.message.MessageR\amessage\x128\n" +
-	"\ttimestamp\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp*i\n" +
+	"\x18lease_expiration_handler\x18\a \x01(\bR\x16leaseExpirationHandler*i\n" +
 	"\rSubscribeMode\x12\x1e\n" +
 	"\x1aSUBSCRIBE_MODE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17SUBSCRIBE_MODE_OBSERVER\x10\x01\x12\x1b\n" +
@@ -424,31 +357,26 @@ func file_types_plugin_plugin_proto_rawDescGZIP() []byte {
 }
 
 var file_types_plugin_plugin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_types_plugin_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_types_plugin_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_types_plugin_plugin_proto_goTypes = []any{
-	(SubscribeMode)(0),            // 0: plugin.SubscribeMode
-	(*Metadata)(nil),              // 1: plugin.Metadata
-	(*Subscription)(nil),          // 2: plugin.Subscription
-	(*Descriptor)(nil),            // 3: plugin.Descriptor
-	(*Event)(nil),                 // 4: plugin.Event
-	(*command.Spec)(nil),          // 5: command.Spec
-	(*capability.Spec)(nil),       // 6: capability.Spec
-	(*message.Message)(nil),       // 7: message.Message
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(SubscribeMode)(0),      // 0: plugin.SubscribeMode
+	(*Metadata)(nil),        // 1: plugin.Metadata
+	(*Subscription)(nil),    // 2: plugin.Subscription
+	(*Descriptor)(nil),      // 3: plugin.Descriptor
+	(*command.Spec)(nil),    // 4: command.Spec
+	(*capability.Spec)(nil), // 5: capability.Spec
 }
 var file_types_plugin_plugin_proto_depIdxs = []int32{
 	0, // 0: plugin.Subscription.mode:type_name -> plugin.SubscribeMode
 	1, // 1: plugin.Descriptor.metadata:type_name -> plugin.Metadata
 	2, // 2: plugin.Descriptor.subscriptions:type_name -> plugin.Subscription
-	5, // 3: plugin.Descriptor.commands:type_name -> command.Spec
-	6, // 4: plugin.Descriptor.capabilities:type_name -> capability.Spec
-	7, // 5: plugin.Event.message:type_name -> message.Message
-	8, // 6: plugin.Event.timestamp:type_name -> google.protobuf.Timestamp
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	4, // 3: plugin.Descriptor.commands:type_name -> command.Spec
+	5, // 4: plugin.Descriptor.capabilities:type_name -> capability.Spec
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_types_plugin_plugin_proto_init() }
@@ -462,7 +390,7 @@ func file_types_plugin_plugin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_plugin_plugin_proto_rawDesc), len(file_types_plugin_plugin_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   4,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package chatroom;
+
+import "google/protobuf/field_mask.proto";
+import "internal/patch/go.proto";
+import "types/chatroom/chatroom.proto";
+import "types/contact/contact.proto";
+
+option go_package = "github.com/golemwx/sdk/types/chatroom;chatroomtype";
+option (go.lint).all = true;
+
+// 当前账号已加入群聊
+message Joined {
+  .contact.Contact chatroom = 1; // 已确认加入的群，至少包含群用户名
+}
+
+// 成员离群原因
+enum LeaveReason {
+  LEAVE_REASON_UNSPECIFIED = 0; // 原因未知
+  LEAVE_REASON_QUIT = 1; // 已确认主动退出
+  LEAVE_REASON_REMOVED = 2; // 已确认被移除
+}
+
+// 当前账号已离开群聊
+message Left {
+  .contact.Contact chatroom = 1; // 离开前的已知群资料
+  LeaveReason reason = 2; // 已确认的离群原因
+}
+
+// 群业务资料已变化
+message Updated {
+  .contact.Contact before = 1; // 变化前的群联系人资料
+  .contact.Contact after = 2; // 变化后的群联系人资料
+  google.protobuf.FieldMask changed_fields = 3; // 本次确认变化的公开群业务字段路径
+}
+
+// 其他群成员已入群
+message MemberJoined {
+  string chatroom = 1; // 群用户名
+  Member member = 2; // 已确认入群成员的已知业务资料
+  optional string operator = 3; // 已确认的邀请或添加操作人
+  optional int64 source_message_id = 4; // 有明确关联时的微信系统消息 ID
+}
+
+// 其他群成员已离群
+message MemberLeft {
+  string chatroom = 1; // 群用户名
+  Member member = 2; // 离群前的已知资料，至少包含用户名
+  LeaveReason reason = 3; // 已确认的离群原因
+  optional string operator = 4; // 有明确依据时的移除操作人
+  optional int64 source_message_id = 5; // 有明确关联时的微信系统消息 ID
+}
+
+// 群成员业务资料已变化
+message MemberUpdated {
+  string chatroom = 1; // 群用户名
+  Member before = 2; // 变化前的成员资料
+  Member after = 3; // 变化后的成员资料
+  google.protobuf.FieldMask changed_fields = 4; // 本次确认变化的公开成员字段路径
+}
+
+// 群公告已变化
+message AnnouncementUpdated {
+  string chatroom = 1; // 群用户名
+  Announcement before = 2; // 变化前的已知公告，可缺省
+  Announcement after = 3; // 变化后的公告，清空公告时也提供
+}

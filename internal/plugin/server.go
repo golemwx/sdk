@@ -7,6 +7,7 @@ import (
 	pluginrpc "github.com/golemwx/sdk/internal/rpc/plugin"
 	capabilitytype "github.com/golemwx/sdk/types/capability"
 	commandtype "github.com/golemwx/sdk/types/command"
+	eventtype "github.com/golemwx/sdk/types/event"
 	plugintype "github.com/golemwx/sdk/types/plugin"
 	sessiontype "github.com/golemwx/sdk/types/session"
 	"google.golang.org/grpc"
@@ -23,8 +24,8 @@ type Handler interface {
 	Enable(context.Context) error
 	Disable(context.Context) error
 	Unload(context.Context) error
-	Observe(context.Context, *plugintype.Event) error
-	Consume(context.Context, *plugintype.Event) (bool, error)
+	Observe(context.Context, *eventtype.Event) error
+	Consume(context.Context, *eventtype.Event) (bool, error)
 	Command(context.Context, *commandtype.Invocation) (string, error)
 	Capability(context.Context, *capabilitytype.Request) (*capabilitytype.Result, error)
 	LeaseExpired(context.Context, *sessiontype.Lease) error

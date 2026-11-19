@@ -19,8 +19,10 @@ import (
 	pluginrpc "github.com/golemwx/sdk/internal/rpc/plugin"
 	sessionserver "github.com/golemwx/sdk/internal/session"
 	"github.com/golemwx/sdk/internal/transport"
+	"github.com/golemwx/sdk/topic"
 	capabilitytype "github.com/golemwx/sdk/types/capability"
 	commandtype "github.com/golemwx/sdk/types/command"
+	eventtype "github.com/golemwx/sdk/types/event"
 	messagetype "github.com/golemwx/sdk/types/message"
 	plugintype "github.com/golemwx/sdk/types/plugin"
 	sessiontype "github.com/golemwx/sdk/types/session"
@@ -289,7 +291,7 @@ func (client *Client) Unload(ctx context.Context) error {
 }
 
 // Observe 投递独立观察事件
-func (client *Client) Observe(ctx context.Context, event *plugintype.Event) error {
+func (client *Client) Observe(ctx context.Context, event *eventtype.Event) error {
 	if err := fault.Context(ctx, "frame.observe"); err != nil {
 		return err
 	}
@@ -303,19 +305,17 @@ func (client *Client) Observe(ctx context.Context, event *plugintype.Event) erro
 }
 
 // Consume 返回本次是否被成功处理，链继续策略由 frame 路由层决定
-func (client *Client) Consume(ctx context.Context, event *plugintype.Event) (handled bool, err error) {
+func (client *Client) Consume(ctx context.Context, event *eventtype.Event) (handled bool, err error) {
 	if err := fault.Context(ctx, "frame.consume"); err != nil {
 		return false, err
 	}
 	if !client.subscribed(event, plugintype.SubscribeModeConsumer) {
 		return false, nil
 	}
-	target := event.GetMessage().GetSender().GetUsername()
-	if event.GetMessage().GetDirection() == messagetype.DirectionOutbound {
-		target = event.GetMessage().GetReceiver().GetUsername()
-	}
-	if holder := client.services.SessionHolder(target); holder != "" && holder != client.descriptor.Metadata.ID {
-		return false, nil
+	if target := eventConversation(event); target != "" {
+		if holder := client.services.SessionHolder(target); holder != "" && holder != client.descriptor.Metadata.ID {
+			return false, nil
+		}
 	}
 	err = client.call(ctx, func(ctx context.Context) error {
 		response, err := client.business.Consume(ctx, &pluginrpc.ConsumeRequest{Event: event})
@@ -325,6 +325,44 @@ func (client *Client) Consume(ctx context.Context, event *plugintype.Event) (han
 		return err
 	})
 	return handled, err
+}
+
+// eventConversation 从业务载荷提取会话，无聊天会话的事件返回空字符串
+func eventConversation(event *eventtype.Event) string {
+	switch event.GetData().(type) {
+	case *eventtype.Event_Message:
+		message := event.GetMessage()
+		if conversation := message.GetSystem().GetRevoke().GetConversation(); conversation != "" {
+			return conversation
+		}
+		if conversation := message.GetSystem().GetPat().GetConversation(); conversation != "" {
+			return conversation
+		}
+		if message.GetDirection() == messagetype.DirectionOutbound {
+			return message.GetReceiver().GetUsername()
+		}
+		return message.GetSender().GetUsername()
+	case *eventtype.Event_ChatroomJoined:
+		return event.GetChatroomJoined().GetChatroom().GetUsername()
+	case *eventtype.Event_ChatroomLeft:
+		return event.GetChatroomLeft().GetChatroom().GetUsername()
+	case *eventtype.Event_ChatroomUpdated:
+		updated := event.GetChatroomUpdated()
+		if target := updated.GetAfter().GetUsername(); target != "" {
+			return target
+		}
+		return updated.GetBefore().GetUsername()
+	case *eventtype.Event_ChatroomMemberJoined:
+		return event.GetChatroomMemberJoined().GetChatroom()
+	case *eventtype.Event_ChatroomMemberLeft:
+		return event.GetChatroomMemberLeft().GetChatroom()
+	case *eventtype.Event_ChatroomMemberUpdated:
+		return event.GetChatroomMemberUpdated().GetChatroom()
+	case *eventtype.Event_ChatroomAnnouncementUpdated:
+		return event.GetChatroomAnnouncementUpdated().GetChatroom()
+	default:
+		return ""
+	}
 }
 
 // Command 执行已路由的唯一命令，返回帮助文本
@@ -434,12 +472,12 @@ func (client *Client) Close() error {
 }
 
 // subscribed 在 frame 侧先筛选，不匹配时不发起跨进程调用
-func (client *Client) subscribed(event *plugintype.Event, mode plugintype.SubscribeMode) bool {
+func (client *Client) subscribed(event *eventtype.Event, mode plugintype.SubscribeMode) bool {
 	if event == nil || client.descriptor == nil {
 		return false
 	}
 	for _, subscription := range client.descriptor.Subscriptions {
-		if subscription.Mode == mode && subscription.Topic == event.Topic {
+		if subscription.Mode == mode && topic.Match(subscription.Topic, event.Topic) {
 			return true
 		}
 	}

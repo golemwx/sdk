@@ -169,6 +169,7 @@ type Message struct {
 	//	*Message_NameCard
 	//	*Message_Position
 	//	*Message_AppCard
+	//	*Message_System
 	//	*Message_Link
 	//	*Message_File
 	//	*Message_Quote
@@ -357,6 +358,15 @@ func (x *Message) GetAppCard() *AppCard {
 	return nil
 }
 
+func (x *Message) GetSystem() *System {
+	if x != nil {
+		if x, ok := x.Data.(*Message_System); ok {
+			return x.System
+		}
+	}
+	return nil
+}
+
 func (x *Message) GetLink() *Link {
 	if x != nil {
 		if x, ok := x.Data.(*Message_Link); ok {
@@ -492,6 +502,10 @@ type Message_AppCard struct {
 	AppCard *AppCard `protobuf:"bytes,27,opt,name=app_card,json=appCard,proto3,oneof"` // 应用卡片
 }
 
+type Message_System struct {
+	System *System `protobuf:"bytes,28,opt,name=system,proto3,oneof"` // 微信聊天系统提示
+}
+
 type Message_Link struct {
 	Link *Link `protobuf:"bytes,100,opt,name=link,proto3,oneof"` // 链接
 }
@@ -552,6 +566,8 @@ func (*Message_Position) isMessage_Data() {}
 
 func (*Message_AppCard) isMessage_Data() {}
 
+func (*Message_System) isMessage_Data() {}
+
 func (*Message_Link) isMessage_Data() {}
 
 func (*Message_File) isMessage_Data() {}
@@ -574,6 +590,203 @@ func (*Message_Transfer) isMessage_Data() {}
 
 func (*Message_GroupCollection) isMessage_Data() {}
 
+// 微信聊天系统提示
+type System struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Data:
+	//
+	//	*System_Revoke
+	//	*System_Pat
+	Data          isSystem_Data `protobuf_oneof:"data"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *System) Reset() {
+	*x = System{}
+	mi := &file_types_message_message_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *System) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*System) ProtoMessage() {}
+
+func (x *System) ProtoReflect() protoreflect.Message {
+	mi := &file_types_message_message_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use System.ProtoReflect.Descriptor instead.
+func (*System) Descriptor() ([]byte, []int) {
+	return file_types_message_message_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *System) GetData() isSystem_Data {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *System) GetRevoke() *Revoke {
+	if x != nil {
+		if x, ok := x.Data.(*System_Revoke); ok {
+			return x.Revoke
+		}
+	}
+	return nil
+}
+
+func (x *System) GetPat() *Pat {
+	if x != nil {
+		if x, ok := x.Data.(*System_Pat); ok {
+			return x.Pat
+		}
+	}
+	return nil
+}
+
+type isSystem_Data interface {
+	isSystem_Data()
+}
+
+type System_Revoke struct {
+	Revoke *Revoke `protobuf:"bytes,1,opt,name=revoke,proto3,oneof"` // 已解析的消息撤回
+}
+
+type System_Pat struct {
+	Pat *Pat `protobuf:"bytes,2,opt,name=pat,proto3,oneof"` // 已解析的拍一拍
+}
+
+func (*System_Revoke) isSystem_Data() {}
+
+func (*System_Pat) isSystem_Data() {}
+
+// 撤回提示中的业务信息
+type Revoke struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Conversation  string                 `protobuf:"bytes,1,opt,name=conversation,proto3" json:"conversation,omitempty"`             // 所属单聊或群会话用户名
+	MessageID     int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"` // 被撤回消息的服务端 ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Revoke) Reset() {
+	*x = Revoke{}
+	mi := &file_types_message_message_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Revoke) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Revoke) ProtoMessage() {}
+
+func (x *Revoke) ProtoReflect() protoreflect.Message {
+	mi := &file_types_message_message_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Revoke.ProtoReflect.Descriptor instead.
+func (*Revoke) Descriptor() ([]byte, []int) {
+	return file_types_message_message_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Revoke) GetConversation() string {
+	if x != nil {
+		return x.Conversation
+	}
+	return ""
+}
+
+func (x *Revoke) GetMessageID() int64 {
+	if x != nil {
+		return x.MessageID
+	}
+	return 0
+}
+
+// 拍一拍业务信息
+type Pat struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Conversation  string                 `protobuf:"bytes,1,opt,name=conversation,proto3" json:"conversation,omitempty"` // 所属单聊或群会话用户名
+	From          string                 `protobuf:"bytes,2,opt,name=from,proto3" json:"from,omitempty"`                 // 发起者用户名
+	To            string                 `protobuf:"bytes,3,opt,name=to,proto3" json:"to,omitempty"`                     // 被拍者用户名
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Pat) Reset() {
+	*x = Pat{}
+	mi := &file_types_message_message_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Pat) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Pat) ProtoMessage() {}
+
+func (x *Pat) ProtoReflect() protoreflect.Message {
+	mi := &file_types_message_message_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Pat.ProtoReflect.Descriptor instead.
+func (*Pat) Descriptor() ([]byte, []int) {
+	return file_types_message_message_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Pat) GetConversation() string {
+	if x != nil {
+		return x.Conversation
+	}
+	return ""
+}
+
+func (x *Pat) GetFrom() string {
+	if x != nil {
+		return x.From
+	}
+	return ""
+}
+
+func (x *Pat) GetTo() string {
+	if x != nil {
+		return x.To
+	}
+	return ""
+}
+
 // 消息文本
 type Text struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -585,7 +798,7 @@ type Text struct {
 
 func (x *Text) Reset() {
 	*x = Text{}
-	mi := &file_types_message_message_proto_msgTypes[2]
+	mi := &file_types_message_message_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -597,7 +810,7 @@ func (x *Text) String() string {
 func (*Text) ProtoMessage() {}
 
 func (x *Text) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[2]
+	mi := &file_types_message_message_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -610,7 +823,7 @@ func (x *Text) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Text.ProtoReflect.Descriptor instead.
 func (*Text) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{2}
+	return file_types_message_message_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Text) GetContent() string {
@@ -648,7 +861,7 @@ type Media struct {
 
 func (x *Media) Reset() {
 	*x = Media{}
-	mi := &file_types_message_message_proto_msgTypes[3]
+	mi := &file_types_message_message_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -660,7 +873,7 @@ func (x *Media) String() string {
 func (*Media) ProtoMessage() {}
 
 func (x *Media) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[3]
+	mi := &file_types_message_message_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -673,7 +886,7 @@ func (x *Media) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Media.ProtoReflect.Descriptor instead.
 func (*Media) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{3}
+	return file_types_message_message_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Media) GetFileID() string {
@@ -780,7 +993,7 @@ type Emoji struct {
 
 func (x *Emoji) Reset() {
 	*x = Emoji{}
-	mi := &file_types_message_message_proto_msgTypes[4]
+	mi := &file_types_message_message_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -792,7 +1005,7 @@ func (x *Emoji) String() string {
 func (*Emoji) ProtoMessage() {}
 
 func (x *Emoji) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[4]
+	mi := &file_types_message_message_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -805,7 +1018,7 @@ func (x *Emoji) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Emoji.ProtoReflect.Descriptor instead.
 func (*Emoji) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{4}
+	return file_types_message_message_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Emoji) GetMedia() *Media {
@@ -896,7 +1109,7 @@ type Image struct {
 
 func (x *Image) Reset() {
 	*x = Image{}
-	mi := &file_types_message_message_proto_msgTypes[5]
+	mi := &file_types_message_message_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -908,7 +1121,7 @@ func (x *Image) String() string {
 func (*Image) ProtoMessage() {}
 
 func (x *Image) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[5]
+	mi := &file_types_message_message_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -921,7 +1134,7 @@ func (x *Image) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Image.ProtoReflect.Descriptor instead.
 func (*Image) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{5}
+	return file_types_message_message_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Image) GetMedia() *Media {
@@ -951,7 +1164,7 @@ type Voice struct {
 
 func (x *Voice) Reset() {
 	*x = Voice{}
-	mi := &file_types_message_message_proto_msgTypes[6]
+	mi := &file_types_message_message_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -963,7 +1176,7 @@ func (x *Voice) String() string {
 func (*Voice) ProtoMessage() {}
 
 func (x *Voice) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[6]
+	mi := &file_types_message_message_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -976,7 +1189,7 @@ func (x *Voice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Voice.ProtoReflect.Descriptor instead.
 func (*Voice) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{6}
+	return file_types_message_message_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Voice) GetMedia() *Media {
@@ -1019,7 +1232,7 @@ type Video struct {
 
 func (x *Video) Reset() {
 	*x = Video{}
-	mi := &file_types_message_message_proto_msgTypes[7]
+	mi := &file_types_message_message_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1031,7 +1244,7 @@ func (x *Video) String() string {
 func (*Video) ProtoMessage() {}
 
 func (x *Video) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[7]
+	mi := &file_types_message_message_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1044,7 +1257,7 @@ func (x *Video) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Video.ProtoReflect.Descriptor instead.
 func (*Video) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{7}
+	return file_types_message_message_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Video) GetMedia() *Media {
@@ -1083,7 +1296,7 @@ type NameCard struct {
 
 func (x *NameCard) Reset() {
 	*x = NameCard{}
-	mi := &file_types_message_message_proto_msgTypes[8]
+	mi := &file_types_message_message_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1095,7 +1308,7 @@ func (x *NameCard) String() string {
 func (*NameCard) ProtoMessage() {}
 
 func (x *NameCard) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[8]
+	mi := &file_types_message_message_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1108,7 +1321,7 @@ func (x *NameCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NameCard.ProtoReflect.Descriptor instead.
 func (*NameCard) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{8}
+	return file_types_message_message_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *NameCard) GetUsername() string {
@@ -1169,7 +1382,7 @@ type Position struct {
 
 func (x *Position) Reset() {
 	*x = Position{}
-	mi := &file_types_message_message_proto_msgTypes[9]
+	mi := &file_types_message_message_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1181,7 +1394,7 @@ func (x *Position) String() string {
 func (*Position) ProtoMessage() {}
 
 func (x *Position) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[9]
+	mi := &file_types_message_message_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1194,7 +1407,7 @@ func (x *Position) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Position.ProtoReflect.Descriptor instead.
 func (*Position) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{9}
+	return file_types_message_message_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Position) GetLabel() string {
@@ -1257,7 +1470,7 @@ type AppCard struct {
 
 func (x *AppCard) Reset() {
 	*x = AppCard{}
-	mi := &file_types_message_message_proto_msgTypes[10]
+	mi := &file_types_message_message_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1269,7 +1482,7 @@ func (x *AppCard) String() string {
 func (*AppCard) ProtoMessage() {}
 
 func (x *AppCard) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[10]
+	mi := &file_types_message_message_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1282,7 +1495,7 @@ func (x *AppCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppCard.ProtoReflect.Descriptor instead.
 func (*AppCard) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{10}
+	return file_types_message_message_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AppCard) GetType() int32 {
@@ -1324,7 +1537,7 @@ type PaymentCard struct {
 
 func (x *PaymentCard) Reset() {
 	*x = PaymentCard{}
-	mi := &file_types_message_message_proto_msgTypes[11]
+	mi := &file_types_message_message_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1336,7 +1549,7 @@ func (x *PaymentCard) String() string {
 func (*PaymentCard) ProtoMessage() {}
 
 func (x *PaymentCard) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[11]
+	mi := &file_types_message_message_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1349,7 +1562,7 @@ func (x *PaymentCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaymentCard.ProtoReflect.Descriptor instead.
 func (*PaymentCard) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{11}
+	return file_types_message_message_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PaymentCard) GetTitle() string {
@@ -1485,7 +1698,7 @@ type RedPacket struct {
 
 func (x *RedPacket) Reset() {
 	*x = RedPacket{}
-	mi := &file_types_message_message_proto_msgTypes[12]
+	mi := &file_types_message_message_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1497,7 +1710,7 @@ func (x *RedPacket) String() string {
 func (*RedPacket) ProtoMessage() {}
 
 func (x *RedPacket) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[12]
+	mi := &file_types_message_message_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1510,7 +1723,7 @@ func (x *RedPacket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedPacket.ProtoReflect.Descriptor instead.
 func (*RedPacket) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{12}
+	return file_types_message_message_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RedPacket) GetCard() *PaymentCard {
@@ -1614,7 +1827,7 @@ type Transfer struct {
 
 func (x *Transfer) Reset() {
 	*x = Transfer{}
-	mi := &file_types_message_message_proto_msgTypes[13]
+	mi := &file_types_message_message_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1626,7 +1839,7 @@ func (x *Transfer) String() string {
 func (*Transfer) ProtoMessage() {}
 
 func (x *Transfer) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[13]
+	mi := &file_types_message_message_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1639,7 +1852,7 @@ func (x *Transfer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transfer.ProtoReflect.Descriptor instead.
 func (*Transfer) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{13}
+	return file_types_message_message_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Transfer) GetTitle() string {
@@ -1709,7 +1922,7 @@ type GroupCollection struct {
 
 func (x *GroupCollection) Reset() {
 	*x = GroupCollection{}
-	mi := &file_types_message_message_proto_msgTypes[14]
+	mi := &file_types_message_message_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1721,7 +1934,7 @@ func (x *GroupCollection) String() string {
 func (*GroupCollection) ProtoMessage() {}
 
 func (x *GroupCollection) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[14]
+	mi := &file_types_message_message_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1734,7 +1947,7 @@ func (x *GroupCollection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupCollection.ProtoReflect.Descriptor instead.
 func (*GroupCollection) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{14}
+	return file_types_message_message_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GroupCollection) GetCard() *PaymentCard {
@@ -1765,7 +1978,7 @@ type GroupCollectionDetail struct {
 
 func (x *GroupCollectionDetail) Reset() {
 	*x = GroupCollectionDetail{}
-	mi := &file_types_message_message_proto_msgTypes[15]
+	mi := &file_types_message_message_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1777,7 +1990,7 @@ func (x *GroupCollectionDetail) String() string {
 func (*GroupCollectionDetail) ProtoMessage() {}
 
 func (x *GroupCollectionDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[15]
+	mi := &file_types_message_message_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1790,7 +2003,7 @@ func (x *GroupCollectionDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupCollectionDetail.ProtoReflect.Descriptor instead.
 func (*GroupCollectionDetail) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{15}
+	return file_types_message_message_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GroupCollectionDetail) GetBillNo() string {
@@ -1841,7 +2054,7 @@ type Link struct {
 
 func (x *Link) Reset() {
 	*x = Link{}
-	mi := &file_types_message_message_proto_msgTypes[16]
+	mi := &file_types_message_message_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1853,7 +2066,7 @@ func (x *Link) String() string {
 func (*Link) ProtoMessage() {}
 
 func (x *Link) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[16]
+	mi := &file_types_message_message_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1866,7 +2079,7 @@ func (x *Link) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Link.ProtoReflect.Descriptor instead.
 func (*Link) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{16}
+	return file_types_message_message_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Link) GetTitle() string {
@@ -1909,7 +2122,7 @@ type File struct {
 
 func (x *File) Reset() {
 	*x = File{}
-	mi := &file_types_message_message_proto_msgTypes[17]
+	mi := &file_types_message_message_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1921,7 +2134,7 @@ func (x *File) String() string {
 func (*File) ProtoMessage() {}
 
 func (x *File) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[17]
+	mi := &file_types_message_message_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1934,7 +2147,7 @@ func (x *File) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use File.ProtoReflect.Descriptor instead.
 func (*File) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{17}
+	return file_types_message_message_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *File) GetName() string {
@@ -1975,7 +2188,7 @@ type Quote struct {
 
 func (x *Quote) Reset() {
 	*x = Quote{}
-	mi := &file_types_message_message_proto_msgTypes[18]
+	mi := &file_types_message_message_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1987,7 +2200,7 @@ func (x *Quote) String() string {
 func (*Quote) ProtoMessage() {}
 
 func (x *Quote) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[18]
+	mi := &file_types_message_message_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2000,7 +2213,7 @@ func (x *Quote) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Quote.ProtoReflect.Descriptor instead.
 func (*Quote) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{18}
+	return file_types_message_message_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Quote) GetType() int32 {
@@ -2079,7 +2292,7 @@ type Music struct {
 
 func (x *Music) Reset() {
 	*x = Music{}
-	mi := &file_types_message_message_proto_msgTypes[19]
+	mi := &file_types_message_message_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2091,7 +2304,7 @@ func (x *Music) String() string {
 func (*Music) ProtoMessage() {}
 
 func (x *Music) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[19]
+	mi := &file_types_message_message_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2104,7 +2317,7 @@ func (x *Music) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Music.ProtoReflect.Descriptor instead.
 func (*Music) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{19}
+	return file_types_message_message_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Music) GetAppID() string {
@@ -2200,7 +2413,7 @@ type Note struct {
 
 func (x *Note) Reset() {
 	*x = Note{}
-	mi := &file_types_message_message_proto_msgTypes[20]
+	mi := &file_types_message_message_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2212,7 +2425,7 @@ func (x *Note) String() string {
 func (*Note) ProtoMessage() {}
 
 func (x *Note) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[20]
+	mi := &file_types_message_message_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2225,7 +2438,7 @@ func (x *Note) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Note.ProtoReflect.Descriptor instead.
 func (*Note) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{20}
+	return file_types_message_message_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Note) GetTitle() string {
@@ -2291,7 +2504,7 @@ type Record struct {
 
 func (x *Record) Reset() {
 	*x = Record{}
-	mi := &file_types_message_message_proto_msgTypes[21]
+	mi := &file_types_message_message_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2303,7 +2516,7 @@ func (x *Record) String() string {
 func (*Record) ProtoMessage() {}
 
 func (x *Record) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[21]
+	mi := &file_types_message_message_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2316,7 +2529,7 @@ func (x *Record) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Record.ProtoReflect.Descriptor instead.
 func (*Record) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{21}
+	return file_types_message_message_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Record) GetTitle() string {
@@ -2379,7 +2592,7 @@ type RecordItem struct {
 
 func (x *RecordItem) Reset() {
 	*x = RecordItem{}
-	mi := &file_types_message_message_proto_msgTypes[22]
+	mi := &file_types_message_message_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2391,7 +2604,7 @@ func (x *RecordItem) String() string {
 func (*RecordItem) ProtoMessage() {}
 
 func (x *RecordItem) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[22]
+	mi := &file_types_message_message_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2404,7 +2617,7 @@ func (x *RecordItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordItem.ProtoReflect.Descriptor instead.
 func (*RecordItem) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{22}
+	return file_types_message_message_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RecordItem) GetCreateTime() *timestamppb.Timestamp {
@@ -2531,7 +2744,7 @@ type RecordSource struct {
 
 func (x *RecordSource) Reset() {
 	*x = RecordSource{}
-	mi := &file_types_message_message_proto_msgTypes[23]
+	mi := &file_types_message_message_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2543,7 +2756,7 @@ func (x *RecordSource) String() string {
 func (*RecordSource) ProtoMessage() {}
 
 func (x *RecordSource) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[23]
+	mi := &file_types_message_message_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2556,7 +2769,7 @@ func (x *RecordSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordSource.ProtoReflect.Descriptor instead.
 func (*RecordSource) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{23}
+	return file_types_message_message_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *RecordSource) GetFromUser() string {
@@ -2598,7 +2811,7 @@ type MiniProgram struct {
 
 func (x *MiniProgram) Reset() {
 	*x = MiniProgram{}
-	mi := &file_types_message_message_proto_msgTypes[24]
+	mi := &file_types_message_message_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2610,7 +2823,7 @@ func (x *MiniProgram) String() string {
 func (*MiniProgram) ProtoMessage() {}
 
 func (x *MiniProgram) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[24]
+	mi := &file_types_message_message_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2623,7 +2836,7 @@ func (x *MiniProgram) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MiniProgram.ProtoReflect.Descriptor instead.
 func (*MiniProgram) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{24}
+	return file_types_message_message_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *MiniProgram) GetTitle() string {
@@ -2701,7 +2914,7 @@ type MiniProgramVideoPageInfo struct {
 
 func (x *MiniProgramVideoPageInfo) Reset() {
 	*x = MiniProgramVideoPageInfo{}
-	mi := &file_types_message_message_proto_msgTypes[25]
+	mi := &file_types_message_message_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2713,7 +2926,7 @@ func (x *MiniProgramVideoPageInfo) String() string {
 func (*MiniProgramVideoPageInfo) ProtoMessage() {}
 
 func (x *MiniProgramVideoPageInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[25]
+	mi := &file_types_message_message_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2726,7 +2939,7 @@ func (x *MiniProgramVideoPageInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MiniProgramVideoPageInfo.ProtoReflect.Descriptor instead.
 func (*MiniProgramVideoPageInfo) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{25}
+	return file_types_message_message_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MiniProgramVideoPageInfo) GetThumbWidth() int32 {
@@ -2791,7 +3004,7 @@ type Finder struct {
 
 func (x *Finder) Reset() {
 	*x = Finder{}
-	mi := &file_types_message_message_proto_msgTypes[26]
+	mi := &file_types_message_message_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2803,7 +3016,7 @@ func (x *Finder) String() string {
 func (*Finder) ProtoMessage() {}
 
 func (x *Finder) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[26]
+	mi := &file_types_message_message_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2816,7 +3029,7 @@ func (x *Finder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Finder.ProtoReflect.Descriptor instead.
 func (*Finder) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{26}
+	return file_types_message_message_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Finder) GetObjectID() string {
@@ -3061,7 +3274,7 @@ type FinderMedia struct {
 
 func (x *FinderMedia) Reset() {
 	*x = FinderMedia{}
-	mi := &file_types_message_message_proto_msgTypes[27]
+	mi := &file_types_message_message_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3073,7 +3286,7 @@ func (x *FinderMedia) String() string {
 func (*FinderMedia) ProtoMessage() {}
 
 func (x *FinderMedia) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[27]
+	mi := &file_types_message_message_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3086,7 +3299,7 @@ func (x *FinderMedia) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinderMedia.ProtoReflect.Descriptor instead.
 func (*FinderMedia) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{27}
+	return file_types_message_message_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *FinderMedia) GetThumbURL() string {
@@ -3163,7 +3376,7 @@ type FinderMegaVideo struct {
 
 func (x *FinderMegaVideo) Reset() {
 	*x = FinderMegaVideo{}
-	mi := &file_types_message_message_proto_msgTypes[28]
+	mi := &file_types_message_message_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3175,7 +3388,7 @@ func (x *FinderMegaVideo) String() string {
 func (*FinderMegaVideo) ProtoMessage() {}
 
 func (x *FinderMegaVideo) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[28]
+	mi := &file_types_message_message_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3188,7 +3401,7 @@ func (x *FinderMegaVideo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinderMegaVideo.ProtoReflect.Descriptor instead.
 func (*FinderMegaVideo) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{28}
+	return file_types_message_message_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *FinderMegaVideo) GetObjectID() string {
@@ -3219,7 +3432,7 @@ type Receipt struct {
 
 func (x *Receipt) Reset() {
 	*x = Receipt{}
-	mi := &file_types_message_message_proto_msgTypes[29]
+	mi := &file_types_message_message_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3231,7 +3444,7 @@ func (x *Receipt) String() string {
 func (*Receipt) ProtoMessage() {}
 
 func (x *Receipt) ProtoReflect() protoreflect.Message {
-	mi := &file_types_message_message_proto_msgTypes[29]
+	mi := &file_types_message_message_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3244,7 +3457,7 @@ func (x *Receipt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Receipt.ProtoReflect.Descriptor instead.
 func (*Receipt) Descriptor() ([]byte, []int) {
-	return file_types_message_message_proto_rawDescGZIP(), []int{29}
+	return file_types_message_message_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Receipt) GetID() int64 {
@@ -3291,7 +3504,7 @@ const file_types_message_message_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x12\n" +
 	"\x04desc\x18\x02 \x01(\tR\x04desc\x12\x14\n" +
 	"\x05topic\x18\x03 \x01(\tR\x05topic\x120\n" +
-	"\tdirection\x18\x04 \x01(\x0e2\x12.message.DirectionR\tdirection\"\xbc\t\n" +
+	"\tdirection\x18\x04 \x01(\x0e2\x12.message.DirectionR\tdirection\"\xe7\t\n" +
 	"\aMessage\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\x03B\bʵ\x03\x04\n" +
 	"\x02IDR\x02id\x12!\n" +
@@ -3310,7 +3523,8 @@ const file_types_message_message_proto_rawDesc = "" +
 	"\x05video\x18\x18 \x01(\v2\x0e.message.VideoH\x00R\x05video\x120\n" +
 	"\tname_card\x18\x19 \x01(\v2\x11.message.NameCardH\x00R\bnameCard\x12/\n" +
 	"\bposition\x18\x1a \x01(\v2\x11.message.PositionH\x00R\bposition\x12-\n" +
-	"\bapp_card\x18\x1b \x01(\v2\x10.message.AppCardH\x00R\aappCard\x12#\n" +
+	"\bapp_card\x18\x1b \x01(\v2\x10.message.AppCardH\x00R\aappCard\x12)\n" +
+	"\x06system\x18\x1c \x01(\v2\x0f.message.SystemH\x00R\x06system\x12#\n" +
 	"\x04link\x18d \x01(\v2\r.message.LinkH\x00R\x04link\x12#\n" +
 	"\x04file\x18e \x01(\v2\r.message.FileH\x00R\x04file\x12&\n" +
 	"\x05quote\x18f \x01(\v2\x0e.message.QuoteH\x00R\x05quote\x12&\n" +
@@ -3323,7 +3537,19 @@ const file_types_message_message_proto_rawDesc = "" +
 	"red_packet\x18l \x01(\v2\x12.message.RedPacketH\x00R\tredPacket\x12/\n" +
 	"\btransfer\x18m \x01(\v2\x11.message.TransferH\x00R\btransfer\x12E\n" +
 	"\x10group_collection\x18n \x01(\v2\x18.message.GroupCollectionH\x00R\x0fgroupCollectionB\x06\n" +
-	"\x04data\":\n" +
+	"\x04data\"]\n" +
+	"\x06System\x12)\n" +
+	"\x06revoke\x18\x01 \x01(\v2\x0f.message.RevokeH\x00R\x06revoke\x12 \n" +
+	"\x03pat\x18\x02 \x01(\v2\f.message.PatH\x00R\x03patB\x06\n" +
+	"\x04data\"K\n" +
+	"\x06Revoke\x12\"\n" +
+	"\fconversation\x18\x01 \x01(\tR\fconversation\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\"M\n" +
+	"\x03Pat\x12\"\n" +
+	"\fconversation\x18\x01 \x01(\tR\fconversation\x12\x12\n" +
+	"\x04from\x18\x02 \x01(\tR\x04from\x12\x0e\n" +
+	"\x02to\x18\x03 \x01(\tR\x02to\":\n" +
 	"\x04Text\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\tR\acontent\x12\x18\n" +
 	"\areminds\x18\x02 \x03(\tR\areminds\"\xd4\x02\n" +
@@ -3628,101 +3854,107 @@ func file_types_message_message_proto_rawDescGZIP() []byte {
 }
 
 var file_types_message_message_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_types_message_message_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_types_message_message_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_types_message_message_proto_goTypes = []any{
 	(Direction)(0),                   // 0: message.Direction
 	(*Type)(nil),                     // 1: message.Type
 	(*Message)(nil),                  // 2: message.Message
-	(*Text)(nil),                     // 3: message.Text
-	(*Media)(nil),                    // 4: message.Media
-	(*Emoji)(nil),                    // 5: message.Emoji
-	(*Image)(nil),                    // 6: message.Image
-	(*Voice)(nil),                    // 7: message.Voice
-	(*Video)(nil),                    // 8: message.Video
-	(*NameCard)(nil),                 // 9: message.NameCard
-	(*Position)(nil),                 // 10: message.Position
-	(*AppCard)(nil),                  // 11: message.AppCard
-	(*PaymentCard)(nil),              // 12: message.PaymentCard
-	(*RedPacket)(nil),                // 13: message.RedPacket
-	(*Transfer)(nil),                 // 14: message.Transfer
-	(*GroupCollection)(nil),          // 15: message.GroupCollection
-	(*GroupCollectionDetail)(nil),    // 16: message.GroupCollectionDetail
-	(*Link)(nil),                     // 17: message.Link
-	(*File)(nil),                     // 18: message.File
-	(*Quote)(nil),                    // 19: message.Quote
-	(*Music)(nil),                    // 20: message.Music
-	(*Note)(nil),                     // 21: message.Note
-	(*Record)(nil),                   // 22: message.Record
-	(*RecordItem)(nil),               // 23: message.RecordItem
-	(*RecordSource)(nil),             // 24: message.RecordSource
-	(*MiniProgram)(nil),              // 25: message.MiniProgram
-	(*MiniProgramVideoPageInfo)(nil), // 26: message.MiniProgramVideoPageInfo
-	(*Finder)(nil),                   // 27: message.Finder
-	(*FinderMedia)(nil),              // 28: message.FinderMedia
-	(*FinderMegaVideo)(nil),          // 29: message.FinderMegaVideo
-	(*Receipt)(nil),                  // 30: message.Receipt
-	(*contact.Contact)(nil),          // 31: contact.Contact
-	(*chatroom.Member)(nil),          // 32: chatroom.Member
-	(*timestamppb.Timestamp)(nil),    // 33: google.protobuf.Timestamp
+	(*System)(nil),                   // 3: message.System
+	(*Revoke)(nil),                   // 4: message.Revoke
+	(*Pat)(nil),                      // 5: message.Pat
+	(*Text)(nil),                     // 6: message.Text
+	(*Media)(nil),                    // 7: message.Media
+	(*Emoji)(nil),                    // 8: message.Emoji
+	(*Image)(nil),                    // 9: message.Image
+	(*Voice)(nil),                    // 10: message.Voice
+	(*Video)(nil),                    // 11: message.Video
+	(*NameCard)(nil),                 // 12: message.NameCard
+	(*Position)(nil),                 // 13: message.Position
+	(*AppCard)(nil),                  // 14: message.AppCard
+	(*PaymentCard)(nil),              // 15: message.PaymentCard
+	(*RedPacket)(nil),                // 16: message.RedPacket
+	(*Transfer)(nil),                 // 17: message.Transfer
+	(*GroupCollection)(nil),          // 18: message.GroupCollection
+	(*GroupCollectionDetail)(nil),    // 19: message.GroupCollectionDetail
+	(*Link)(nil),                     // 20: message.Link
+	(*File)(nil),                     // 21: message.File
+	(*Quote)(nil),                    // 22: message.Quote
+	(*Music)(nil),                    // 23: message.Music
+	(*Note)(nil),                     // 24: message.Note
+	(*Record)(nil),                   // 25: message.Record
+	(*RecordItem)(nil),               // 26: message.RecordItem
+	(*RecordSource)(nil),             // 27: message.RecordSource
+	(*MiniProgram)(nil),              // 28: message.MiniProgram
+	(*MiniProgramVideoPageInfo)(nil), // 29: message.MiniProgramVideoPageInfo
+	(*Finder)(nil),                   // 30: message.Finder
+	(*FinderMedia)(nil),              // 31: message.FinderMedia
+	(*FinderMegaVideo)(nil),          // 32: message.FinderMegaVideo
+	(*Receipt)(nil),                  // 33: message.Receipt
+	(*contact.Contact)(nil),          // 34: contact.Contact
+	(*chatroom.Member)(nil),          // 35: chatroom.Member
+	(*timestamppb.Timestamp)(nil),    // 36: google.protobuf.Timestamp
 }
 var file_types_message_message_proto_depIdxs = []int32{
 	0,  // 0: message.Type.direction:type_name -> message.Direction
 	1,  // 1: message.Message.type:type_name -> message.Type
 	0,  // 2: message.Message.direction:type_name -> message.Direction
-	31, // 3: message.Message.sender:type_name -> contact.Contact
-	31, // 4: message.Message.receiver:type_name -> contact.Contact
-	32, // 5: message.Message.member:type_name -> chatroom.Member
-	33, // 6: message.Message.timestamp:type_name -> google.protobuf.Timestamp
-	3,  // 7: message.Message.text:type_name -> message.Text
-	5,  // 8: message.Message.emoji:type_name -> message.Emoji
-	6,  // 9: message.Message.image:type_name -> message.Image
-	7,  // 10: message.Message.voice:type_name -> message.Voice
-	8,  // 11: message.Message.video:type_name -> message.Video
-	9,  // 12: message.Message.name_card:type_name -> message.NameCard
-	10, // 13: message.Message.position:type_name -> message.Position
-	11, // 14: message.Message.app_card:type_name -> message.AppCard
-	17, // 15: message.Message.link:type_name -> message.Link
-	18, // 16: message.Message.file:type_name -> message.File
-	19, // 17: message.Message.quote:type_name -> message.Quote
-	20, // 18: message.Message.music:type_name -> message.Music
-	21, // 19: message.Message.note:type_name -> message.Note
-	22, // 20: message.Message.record:type_name -> message.Record
-	25, // 21: message.Message.mini_program:type_name -> message.MiniProgram
-	27, // 22: message.Message.finder:type_name -> message.Finder
-	13, // 23: message.Message.red_packet:type_name -> message.RedPacket
-	14, // 24: message.Message.transfer:type_name -> message.Transfer
-	15, // 25: message.Message.group_collection:type_name -> message.GroupCollection
-	4,  // 26: message.Emoji.media:type_name -> message.Media
-	4,  // 27: message.Image.media:type_name -> message.Media
-	4,  // 28: message.Image.thumb:type_name -> message.Media
-	4,  // 29: message.Voice.media:type_name -> message.Media
-	4,  // 30: message.Video.media:type_name -> message.Media
-	4,  // 31: message.Video.thumb:type_name -> message.Media
-	31, // 32: message.NameCard.contact:type_name -> contact.Contact
-	33, // 33: message.PaymentCard.invalid_time:type_name -> google.protobuf.Timestamp
-	12, // 34: message.RedPacket.card:type_name -> message.PaymentCard
-	33, // 35: message.Transfer.invalid_time:type_name -> google.protobuf.Timestamp
-	12, // 36: message.GroupCollection.card:type_name -> message.PaymentCard
-	16, // 37: message.GroupCollection.detail:type_name -> message.GroupCollectionDetail
-	4,  // 38: message.File.media:type_name -> message.Media
-	33, // 39: message.Quote.create_time:type_name -> google.protobuf.Timestamp
-	33, // 40: message.Note.edit_time:type_name -> google.protobuf.Timestamp
-	4,  // 41: message.Note.html:type_name -> message.Media
-	23, // 42: message.Note.items:type_name -> message.RecordItem
-	23, // 43: message.Record.items:type_name -> message.RecordItem
-	33, // 44: message.RecordItem.create_time:type_name -> google.protobuf.Timestamp
-	24, // 45: message.RecordItem.source:type_name -> message.RecordSource
-	2,  // 46: message.RecordItem.message:type_name -> message.Message
-	26, // 47: message.MiniProgram.video_page_info:type_name -> message.MiniProgramVideoPageInfo
-	28, // 48: message.Finder.media:type_name -> message.FinderMedia
-	29, // 49: message.Finder.mega_video:type_name -> message.FinderMegaVideo
-	4,  // 50: message.Receipt.media:type_name -> message.Media
-	33, // 51: message.Receipt.timestamp:type_name -> google.protobuf.Timestamp
-	52, // [52:52] is the sub-list for method output_type
-	52, // [52:52] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	34, // 3: message.Message.sender:type_name -> contact.Contact
+	34, // 4: message.Message.receiver:type_name -> contact.Contact
+	35, // 5: message.Message.member:type_name -> chatroom.Member
+	36, // 6: message.Message.timestamp:type_name -> google.protobuf.Timestamp
+	6,  // 7: message.Message.text:type_name -> message.Text
+	8,  // 8: message.Message.emoji:type_name -> message.Emoji
+	9,  // 9: message.Message.image:type_name -> message.Image
+	10, // 10: message.Message.voice:type_name -> message.Voice
+	11, // 11: message.Message.video:type_name -> message.Video
+	12, // 12: message.Message.name_card:type_name -> message.NameCard
+	13, // 13: message.Message.position:type_name -> message.Position
+	14, // 14: message.Message.app_card:type_name -> message.AppCard
+	3,  // 15: message.Message.system:type_name -> message.System
+	20, // 16: message.Message.link:type_name -> message.Link
+	21, // 17: message.Message.file:type_name -> message.File
+	22, // 18: message.Message.quote:type_name -> message.Quote
+	23, // 19: message.Message.music:type_name -> message.Music
+	24, // 20: message.Message.note:type_name -> message.Note
+	25, // 21: message.Message.record:type_name -> message.Record
+	28, // 22: message.Message.mini_program:type_name -> message.MiniProgram
+	30, // 23: message.Message.finder:type_name -> message.Finder
+	16, // 24: message.Message.red_packet:type_name -> message.RedPacket
+	17, // 25: message.Message.transfer:type_name -> message.Transfer
+	18, // 26: message.Message.group_collection:type_name -> message.GroupCollection
+	4,  // 27: message.System.revoke:type_name -> message.Revoke
+	5,  // 28: message.System.pat:type_name -> message.Pat
+	7,  // 29: message.Emoji.media:type_name -> message.Media
+	7,  // 30: message.Image.media:type_name -> message.Media
+	7,  // 31: message.Image.thumb:type_name -> message.Media
+	7,  // 32: message.Voice.media:type_name -> message.Media
+	7,  // 33: message.Video.media:type_name -> message.Media
+	7,  // 34: message.Video.thumb:type_name -> message.Media
+	34, // 35: message.NameCard.contact:type_name -> contact.Contact
+	36, // 36: message.PaymentCard.invalid_time:type_name -> google.protobuf.Timestamp
+	15, // 37: message.RedPacket.card:type_name -> message.PaymentCard
+	36, // 38: message.Transfer.invalid_time:type_name -> google.protobuf.Timestamp
+	15, // 39: message.GroupCollection.card:type_name -> message.PaymentCard
+	19, // 40: message.GroupCollection.detail:type_name -> message.GroupCollectionDetail
+	7,  // 41: message.File.media:type_name -> message.Media
+	36, // 42: message.Quote.create_time:type_name -> google.protobuf.Timestamp
+	36, // 43: message.Note.edit_time:type_name -> google.protobuf.Timestamp
+	7,  // 44: message.Note.html:type_name -> message.Media
+	26, // 45: message.Note.items:type_name -> message.RecordItem
+	26, // 46: message.Record.items:type_name -> message.RecordItem
+	36, // 47: message.RecordItem.create_time:type_name -> google.protobuf.Timestamp
+	27, // 48: message.RecordItem.source:type_name -> message.RecordSource
+	2,  // 49: message.RecordItem.message:type_name -> message.Message
+	29, // 50: message.MiniProgram.video_page_info:type_name -> message.MiniProgramVideoPageInfo
+	31, // 51: message.Finder.media:type_name -> message.FinderMedia
+	32, // 52: message.Finder.mega_video:type_name -> message.FinderMegaVideo
+	7,  // 53: message.Receipt.media:type_name -> message.Media
+	36, // 54: message.Receipt.timestamp:type_name -> google.protobuf.Timestamp
+	55, // [55:55] is the sub-list for method output_type
+	55, // [55:55] is the sub-list for method input_type
+	55, // [55:55] is the sub-list for extension type_name
+	55, // [55:55] is the sub-list for extension extendee
+	0,  // [0:55] is the sub-list for field type_name
 }
 
 func init() { file_types_message_message_proto_init() }
@@ -3739,6 +3971,7 @@ func file_types_message_message_proto_init() {
 		(*Message_NameCard)(nil),
 		(*Message_Position)(nil),
 		(*Message_AppCard)(nil),
+		(*Message_System)(nil),
 		(*Message_Link)(nil),
 		(*Message_File)(nil),
 		(*Message_Quote)(nil),
@@ -3751,18 +3984,22 @@ func file_types_message_message_proto_init() {
 		(*Message_Transfer)(nil),
 		(*Message_GroupCollection)(nil),
 	}
-	file_types_message_message_proto_msgTypes[6].OneofWrappers = []any{}
-	file_types_message_message_proto_msgTypes[8].OneofWrappers = []any{}
-	file_types_message_message_proto_msgTypes[16].OneofWrappers = []any{}
-	file_types_message_message_proto_msgTypes[17].OneofWrappers = []any{}
-	file_types_message_message_proto_msgTypes[29].OneofWrappers = []any{}
+	file_types_message_message_proto_msgTypes[2].OneofWrappers = []any{
+		(*System_Revoke)(nil),
+		(*System_Pat)(nil),
+	}
+	file_types_message_message_proto_msgTypes[9].OneofWrappers = []any{}
+	file_types_message_message_proto_msgTypes[11].OneofWrappers = []any{}
+	file_types_message_message_proto_msgTypes[19].OneofWrappers = []any{}
+	file_types_message_message_proto_msgTypes[20].OneofWrappers = []any{}
+	file_types_message_message_proto_msgTypes[32].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_message_message_proto_rawDesc), len(file_types_message_message_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   30,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

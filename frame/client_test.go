@@ -7,29 +7,48 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/golemwx/sdk/frame"
+	"github.com/golemwx/sdk/topic"
 	chatroomtype "github.com/golemwx/sdk/types/chatroom"
 	commandtype "github.com/golemwx/sdk/types/command"
 	contacttype "github.com/golemwx/sdk/types/contact"
+	eventtype "github.com/golemwx/sdk/types/event"
 	messagetype "github.com/golemwx/sdk/types/message"
-	plugintype "github.com/golemwx/sdk/types/plugin"
+	systemtype "github.com/golemwx/sdk/types/system"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // messageRecorder 接收通过完整 RPC 栈到达的消息
 type messageRecorder struct {
 	values chan string // 收到的消息内容
+	events chan string // 可选的插件事件回报原文
 }
 
 // Send 接收插件发送的公共消息
 func (recorder *messageRecorder) Send(ctx context.Context, message *messagetype.Message) (*messagetype.Receipt, error) {
-	recorder.values <- message.Content
+	select {
+	case recorder.values <- message.Content:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	if recorder.events != nil && message.Raw != "" {
+		select {
+		case recorder.events <- message.Raw:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
 	return &messagetype.Receipt{ID: 42}, nil
 }
 
@@ -92,11 +111,30 @@ func expectMessages(test *testing.T, recorder *messageRecorder, want ...string) 
 	}
 }
 
+// expectEventReports 验证观察和消费回调实际收到的事件，各自完整保留共同字段与载荷
+func expectEventReports(ctx context.Context, test *testing.T, recorder *messageRecorder, want *eventtype.Event) {
+	test.Helper()
+	for _, mode := range []string{"观察", "消费"} {
+		select {
+		case raw := <-recorder.events:
+			actual := &eventtype.Event{}
+			if err := protojson.Unmarshal([]byte(raw), actual); err != nil {
+				test.Fatalf("%s回报不是合法事件：%v", mode, err)
+			}
+			if !proto.Equal(actual, want) {
+				test.Fatalf("%s回调丢失事件数据：收到 %v，期望 %v", mode, actual, want)
+			}
+		case <-ctx.Done():
+			test.Fatalf("等待%s事件回报失败：%v", mode, ctx.Err())
+		}
+	}
+}
+
 // TestClientLifecycle 通过真实子进程验证公开 API、双向 RPC 和命令配置重载
 func TestClientLifecycle(test *testing.T) {
 	binary, directory := buildExternalPlugin(test)
 	test.Chdir(test.TempDir())
-	recorder := &messageRecorder{values: make(chan string, 32)}
+	recorder := &messageRecorder{values: make(chan string, 32), events: make(chan string, 2)}
 	saved, applied := make(chan []byte, 1), make(chan error, 1)
 	var failPause atomic.Bool
 	services, err := frame.NewServices(recorder)
@@ -127,7 +165,7 @@ func TestClientLifecycle(test *testing.T) {
 		test.Fatalf("插件锁必须相对 frame 可执行文件，而不是当前终端目录：%v", err)
 	}
 	descriptor, err := client.Describe(ctx)
-	if err != nil || !descriptor.GetHasConfig() || len(descriptor.GetSubscriptions()) != 2 || len(descriptor.GetCommands().GetRoots()) != 4 {
+	if err != nil || !descriptor.GetHasConfig() || len(descriptor.GetSubscriptions()) != 10 || len(descriptor.GetCommands().GetRoots()) != 4 {
 		test.Fatalf("公开描述不完整：%v %v", descriptor, err)
 	}
 	if err := client.Initialize(ctx); err != nil {
@@ -150,7 +188,7 @@ func TestClientLifecycle(test *testing.T) {
 		}
 	}
 	expectMessages(test, recorder, "load:old", "enable:old")
-	event := &plugintype.Event{Topic: "message"}
+	event := &eventtype.Event{Topic: "message"}
 	if err := client.Observe(ctx, event); err != nil {
 		test.Fatal(err)
 	}
@@ -158,6 +196,43 @@ func TestClientLifecycle(test *testing.T) {
 		test.Fatalf("消费者结果无效：%v %v", handled, err)
 	}
 	expectMessages(test, recorder, "observe:old", "consume:old")
+	expectEventReports(ctx, test, recorder, event)
+	// 新载荷通过真实插件进程进入两种回调，Stop 消费结果不会关闭插件入口
+	for index, event := range []*eventtype.Event{
+		{Topic: topic.MessageText, Data: &eventtype.Event_Message{Message: &messagetype.Message{Content: "hello"}}},
+		{Topic: topic.SystemLogin, Data: &eventtype.Event_SystemLogin{SystemLogin: &systemtype.Login{
+			QRCode: []byte{0xff, 0xd8, 0x00, 0x80, 0xfe, 0xff, 0xd9}, QRCodeURL: "https://example.com/login/qr",
+		}}},
+		{Topic: topic.SystemStop, Data: &eventtype.Event_SystemStop{SystemStop: &systemtype.Stop{}}},
+		{Topic: topic.ContactUpdated, Data: &eventtype.Event_ContactUpdated{ContactUpdated: &contacttype.Updated{
+			Before:        &contacttype.Contact{Username: "alice", Nickname: "旧昵称"},
+			After:         &contacttype.Contact{Username: "alice", Nickname: "新昵称"},
+			ChangedFields: &fieldmaskpb.FieldMask{Paths: []string{"nickname"}},
+		}}},
+		{Topic: topic.ChatroomMemberJoined, Data: &eventtype.Event_ChatroomMemberJoined{ChatroomMemberJoined: &chatroomtype.MemberJoined{
+			Chatroom: "room", Member: &chatroomtype.Member{Username: "alice", Ticket: "friend-ticket"},
+			Operator: proto.String("inviter"), SourceMessageID: proto.Int64(19),
+		}}},
+		{Topic: topic.MessageRevoked, Data: &eventtype.Event_Message{Message: &messagetype.Message{
+			ID: 8, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Revoke{
+				Revoke: &messagetype.Revoke{Conversation: "room", MessageID: 5651784253545785523},
+			}}},
+		}}},
+		{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_System{
+			System: &messagetype.System{Data: &messagetype.System_Pat{Pat: &messagetype.Pat{Conversation: "room", From: "alice", To: "bob"}}},
+		}}}},
+	} {
+		event.ID = event.Topic + "/" + strconv.Itoa(index)
+		event.Timestamp = timestamppb.New(time.Unix(1700000000, 123456789))
+		if err := client.Observe(ctx, event); err != nil {
+			test.Fatal(err)
+		}
+		if handled, err := client.Consume(ctx, event); err != nil || !handled {
+			test.Fatalf("非文本事件也应进入消费者：%v %v", handled, err)
+		}
+		expectMessages(test, recorder, "observe:old", "consume:old")
+		expectEventReports(ctx, test, recorder, event)
+	}
 	_, err = client.Command(ctx, &commandtype.Invocation{Raw: "/config new"})
 	if status.Code(err) != codes.PermissionDenied {
 		test.Fatalf("跨进程管理员范围错误：%v", err)
@@ -301,7 +376,7 @@ func TestFrameworkAbilities(test *testing.T) {
 		test.Fatalf("重复申请必须返回提示：%v", err)
 	}
 	for _, member := range []string{"alice", "bob"} {
-		event := &plugintype.Event{Topic: "message", Message: &messagetype.Message{Sender: &contacttype.Contact{Username: "room@chatroom"}, Member: &chatroomtype.Member{Username: member}}}
+		event := &eventtype.Event{Topic: "message", Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: &contacttype.Contact{Username: "room@chatroom"}, Member: &chatroomtype.Member{Username: member}}}}
 		if handled, err := clients[1].Consume(ctx, event); err != nil || handled {
 			test.Fatalf("租约应在 RPC 前筛掉其他消费者：%v %v", handled, err)
 		}
@@ -335,7 +410,7 @@ func TestFrameworkAbilities(test *testing.T) {
 		test.Fatal(err)
 	}
 	expectMessages(test, recorder, "acquired:low")
-	if _, err := clients[1].Consume(ctx, &plugintype.Event{Topic: "message", Message: &messagetype.Message{Content: "crash"}}); err == nil {
+	if _, err := clients[1].Consume(ctx, &eventtype.Event{Topic: "message", Data: &eventtype.Event_Message{Message: &messagetype.Message{Content: "crash"}}}); err == nil {
 		test.Fatal("进程退出不能返回调用成功")
 	}
 	ticker := time.NewTicker(5 * time.Millisecond)

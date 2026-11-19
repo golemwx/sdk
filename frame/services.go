@@ -54,7 +54,7 @@ func (services *Services) register(server *grpc.Server) {
 	businessregistry.RegisterServices(server, services.business)
 }
 
-// SessionHolder 返回目标的有效租约持有者，普通消费者路由应只选择该插件
+// SessionHolder 返回目标的有效租约持有者，有会话的事件消费者应只选择该插件
 //
 // 不影响观察者和命令路由，群目标使用群联系人 username
 func (services *Services) SessionHolder(target string) string {

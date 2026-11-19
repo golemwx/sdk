@@ -5,6 +5,7 @@ package rpc.plugin;
 import "internal/patch/go.proto";
 import "types/capability/capability.proto";
 import "types/command/command.proto";
+import "types/event/event.proto";
 import "types/plugin/plugin.proto";
 import "types/session/session.proto";
 
@@ -59,7 +60,7 @@ message Config {
 
 message Consume {
   message Request {
-    .plugin.Event event = 1; // 事件
+    .event.Event event = 1; // 事件
   }
   message Response {
     bool handled = 1; // 是否成功处理
@@ -108,7 +109,7 @@ message Unload {
 
 message Observe {
   message Request {
-    .plugin.Event event = 1; // 事件
+    .event.Event event = 1; // 事件
   }
   message Response {}
 }

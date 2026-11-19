@@ -2,11 +2,9 @@ syntax = "proto3";
 
 package plugin;
 
-import "google/protobuf/timestamp.proto";
 import "internal/patch/go.proto";
 import "types/capability/capability.proto";
 import "types/command/command.proto";
-import "types/message/message.proto";
 
 option go_package = "github.com/golemwx/sdk/types/plugin;plugintype";
 option (go.lint).all = true;
@@ -44,11 +42,4 @@ message Descriptor {
   bytes default_config = 5; // 默认配置模板
   repeated .capability.Spec capabilities = 6; // 对外提供的全局能力
   bool lease_expiration_handler = 7; // 是否处理专属租约到期通知
-}
-
-// 插件消息事件
-message Event {
-  string topic = 1; // 事件主题
-  .message.Message message = 2; // 消息事件数据
-  google.protobuf.Timestamp timestamp = 3; // 发生时间
 }

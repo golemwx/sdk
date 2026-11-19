@@ -47,6 +47,7 @@ message Message {
     NameCard name_card = 25; // 个人名片
     Position position = 26; // 位置
     AppCard app_card = 27; // 应用卡片
+    System system = 28; // 微信聊天系统提示
     Link link = 100; // 链接
     File file = 101; // 文件
     Quote quote = 102; // 引用
@@ -59,6 +60,27 @@ message Message {
     Transfer transfer = 109; // 转账
     GroupCollection group_collection = 110; // 群收款
   }
+}
+
+// 微信聊天系统提示
+message System {
+  oneof data {
+    Revoke revoke = 1; // 已解析的消息撤回
+    Pat pat = 2; // 已解析的拍一拍
+  }
+}
+
+// 撤回提示中的业务信息
+message Revoke {
+  string conversation = 1; // 所属单聊或群会话用户名
+  int64 message_id = 2; // 被撤回消息的服务端 ID
+}
+
+// 拍一拍业务信息
+message Pat {
+  string conversation = 1; // 所属单聊或群会话用户名
+  string from = 2; // 发起者用户名
+  string to = 3; // 被拍者用户名
 }
 
 // 消息文本

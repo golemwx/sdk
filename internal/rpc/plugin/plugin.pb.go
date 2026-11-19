@@ -10,6 +10,7 @@ import (
 	_ "github.com/golemwx/sdk/internal/patch"
 	capability "github.com/golemwx/sdk/types/capability"
 	command "github.com/golemwx/sdk/types/command"
+	event "github.com/golemwx/sdk/types/event"
 	plugin "github.com/golemwx/sdk/types/plugin"
 	session "github.com/golemwx/sdk/types/session"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -780,7 +781,7 @@ func (x *ConfigResponse) GetChanged() bool {
 
 type ConsumeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Event         *plugin.Event          `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"` // 事件
+	Event         *event.Event           `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"` // 事件
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -815,7 +816,7 @@ func (*ConsumeRequest) Descriptor() ([]byte, []int) {
 	return file_internal_rpc_plugin_plugin_proto_rawDescGZIP(), []int{3, 0}
 }
 
-func (x *ConsumeRequest) GetEvent() *plugin.Event {
+func (x *ConsumeRequest) GetEvent() *event.Event {
 	if x != nil {
 		return x.Event
 	}
@@ -1360,7 +1361,7 @@ func (*UnloadResponse) Descriptor() ([]byte, []int) {
 
 type ObserveRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Event         *plugin.Event          `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"` // 事件
+	Event         *event.Event           `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"` // 事件
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1395,7 +1396,7 @@ func (*ObserveRequest) Descriptor() ([]byte, []int) {
 	return file_internal_rpc_plugin_plugin_proto_rawDescGZIP(), []int{11, 0}
 }
 
-func (x *ObserveRequest) GetEvent() *plugin.Event {
+func (x *ObserveRequest) GetEvent() *event.Event {
 	if x != nil {
 		return x.Event
 	}
@@ -1611,7 +1612,7 @@ var File_internal_rpc_plugin_plugin_proto protoreflect.FileDescriptor
 const file_internal_rpc_plugin_plugin_proto_rawDesc = "" +
 	"\n" +
 	" internal/rpc/plugin/plugin.proto\x12\n" +
-	"rpc.plugin\x1a\x17internal/patch/go.proto\x1a!types/capability/capability.proto\x1a\x1btypes/command/command.proto\x1a\x19types/plugin/plugin.proto\x1a\x1btypes/session/session.proto\"m\n" +
+	"rpc.plugin\x1a\x17internal/patch/go.proto\x1a!types/capability/capability.proto\x1a\x1btypes/command/command.proto\x1a\x17types/event/event.proto\x1a\x19types/plugin/plugin.proto\x1a\x1btypes/session/session.proto\"m\n" +
 	"\bDescribe\x1a\t\n" +
 	"\aRequest\x1aV\n" +
 	"\bResponse\x12J\n" +
@@ -1629,10 +1630,10 @@ const file_internal_rpc_plugin_plugin_proto_rawDesc = "" +
 	"\aRequest\x12\x12\n" +
 	"\x04data\x18\x01 \x01(\fR\x04data\x1a$\n" +
 	"\bResponse\x12\x18\n" +
-	"\achanged\x18\x01 \x01(\bR\achanged\"_\n" +
-	"\aConsume\x1a.\n" +
-	"\aRequest\x12#\n" +
-	"\x05event\x18\x01 \x01(\v2\r.plugin.EventR\x05event\x1a$\n" +
+	"\achanged\x18\x01 \x01(\bR\achanged\"^\n" +
+	"\aConsume\x1a-\n" +
+	"\aRequest\x12\"\n" +
+	"\x05event\x18\x01 \x01(\v2\f.event.EventR\x05event\x1a$\n" +
 	"\bResponse\x12\x18\n" +
 	"\ahandled\x18\x01 \x01(\bR\ahandled\"i\n" +
 	"\aCommand\x1a>\n" +
@@ -1665,10 +1666,10 @@ const file_internal_rpc_plugin_plugin_proto_rawDesc = "" +
 	"\x06Unload\x1a\t\n" +
 	"\aRequest\x1a\n" +
 	"\n" +
-	"\bResponse\"E\n" +
-	"\aObserve\x1a.\n" +
-	"\aRequest\x12#\n" +
-	"\x05event\x18\x01 \x01(\v2\r.plugin.EventR\x05event\x1a\n" +
+	"\bResponse\"D\n" +
+	"\aObserve\x1a-\n" +
+	"\aRequest\x12\"\n" +
+	"\x05event\x18\x01 \x01(\v2\f.event.EventR\x05event\x1a\n" +
 	"\n" +
 	"\bResponse\"~\n" +
 	"\n" +
@@ -1757,7 +1758,7 @@ var file_internal_rpc_plugin_plugin_proto_goTypes = []any{
 	(*LeaseExpiredRequest)(nil),  // 39: rpc.plugin.LeaseExpired.Request
 	(*LeaseExpiredResponse)(nil), // 40: rpc.plugin.LeaseExpired.Response
 	(*plugin.Descriptor)(nil),    // 41: plugin.Descriptor
-	(*plugin.Event)(nil),         // 42: plugin.Event
+	(*event.Event)(nil),          // 42: event.Event
 	(*command.Invocation)(nil),   // 43: command.Invocation
 	(*capability.Request)(nil),   // 44: capability.Request
 	(*capability.Result)(nil),    // 45: capability.Result
@@ -1765,9 +1766,9 @@ var file_internal_rpc_plugin_plugin_proto_goTypes = []any{
 }
 var file_internal_rpc_plugin_plugin_proto_depIdxs = []int32{
 	41, // 0: rpc.plugin.Describe.Response.descriptor:type_name -> plugin.Descriptor
-	42, // 1: rpc.plugin.Consume.Request.event:type_name -> plugin.Event
+	42, // 1: rpc.plugin.Consume.Request.event:type_name -> event.Event
 	43, // 2: rpc.plugin.Command.Request.invocation:type_name -> command.Invocation
-	42, // 3: rpc.plugin.Observe.Request.event:type_name -> plugin.Event
+	42, // 3: rpc.plugin.Observe.Request.event:type_name -> event.Event
 	44, // 4: rpc.plugin.Capability.Request.request:type_name -> capability.Request
 	45, // 5: rpc.plugin.Capability.Response.result:type_name -> capability.Result
 	46, // 6: rpc.plugin.LeaseExpired.Request.lease:type_name -> session.Lease
