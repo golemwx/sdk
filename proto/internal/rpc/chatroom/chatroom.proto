@@ -4,20 +4,175 @@ package rpc.chatroom;
 
 import "internal/patch/go.proto";
 import "types/chatroom/chatroom.proto";
+import "types/contact/contact.proto";
 
 option go_package = "github.com/golemwx/sdk/internal/rpc/chatroom;chatroomrpc";
 option (go.lint).all = true;
 
-// 群组业务服务
+// 群聊业务服务
 service Service {
+  rpc Create(Create.Request) returns (Create.Response);
+  rpc Info(Info.Request) returns (Info.Response);
+  rpc Announcement(Announcement.Request) returns (Announcement.Response);
+  rpc QRCode(QRCode.Request) returns (QRCode.Response);
   rpc Members(Members.Request) returns (Members.Response);
+  rpc AddMembers(AddMembers.Request) returns (AddMembers.Response);
+  rpc RemoveMembers(RemoveMembers.Request) returns (RemoveMembers.Response);
+  rpc AddAdmins(AddAdmins.Request) returns (AddAdmins.Response);
+  rpc RemoveAdmins(RemoveAdmins.Request) returns (RemoveAdmins.Response);
+  rpc TransferOwner(TransferOwner.Request) returns (TransferOwner.Response);
+  rpc SetName(SetName.Request) returns (SetName.Response);
+  rpc SetRemark(SetRemark.Request) returns (SetRemark.Response);
+  rpc SetAnnouncement(SetAnnouncement.Request) returns (SetAnnouncement.Response);
+  rpc SetDisplayName(SetDisplayName.Request) returns (SetDisplayName.Response);
+  rpc Save(Save.Request) returns (Save.Response);
+  rpc Quit(Quit.Request) returns (Quit.Response);
 }
 
-message Members {
+// 创建群
+message Create {
   message Request {
-    string chatroom = 1; // 群标识
+    repeated string usernames = 1; // 初始成员微信用户名
   }
   message Response {
-    repeated .chatroom.Member members = 1; // 群成员
+    .chatroom.CreateResult result = 1; // 群创建结果
   }
+}
+
+// 查询群基础信息
+message Info {
+  message Request {
+    string chatroom = 1; // 群 ID
+  }
+  message Response {
+    .contact.Contact chatroom = 1; // 群联系人业务快照
+  }
+}
+
+// 查询群公告
+message Announcement {
+  message Request {
+    string chatroom = 1; // 群 ID
+  }
+  message Response {
+    .chatroom.Announcement announcement = 1; // 公告业务快照
+  }
+}
+
+// 获取群二维码
+message QRCode {
+  message Request {
+    string chatroom = 1; // 群 ID
+  }
+  message Response {
+    bytes image = 1; // 二维码图片
+  }
+}
+
+// 查询完整成员列表
+message Members {
+  message Request {
+    string chatroom = 1; // 群 ID
+  }
+  message Response {
+    repeated .chatroom.Member members = 1; // 缓存中已补全的成员业务资料
+  }
+}
+
+// 发起添加成员，由 frame 选择直接添加或邀请
+message AddMembers {
+  message Request {
+    string chatroom = 1; // 群 ID
+    repeated string usernames = 2; // 待加入的用户
+  }
+  message Response {}
+}
+
+// 移除成员
+message RemoveMembers {
+  message Request {
+    string chatroom = 1; // 群 ID
+    repeated string usernames = 2; // 待移除的成员
+  }
+  message Response {}
+}
+
+// 设置管理员
+message AddAdmins {
+  message Request {
+    string chatroom = 1; // 群 ID
+    repeated string usernames = 2; // 待设置的成员
+  }
+  message Response {}
+}
+
+// 取消管理员
+message RemoveAdmins {
+  message Request {
+    string chatroom = 1; // 群 ID
+    repeated string usernames = 2; // 待取消管理员身份的成员
+  }
+  message Response {}
+}
+
+// 转让群主
+message TransferOwner {
+  message Request {
+    string chatroom = 1; // 群 ID
+    string username = 2; // 新群主微信用户名
+  }
+  message Response {}
+}
+
+// 设置群名
+message SetName {
+  message Request {
+    string chatroom = 1; // 群 ID
+    string name = 2; // 非空白群名
+  }
+  message Response {}
+}
+
+// 设置或清除本人对群的备注
+message SetRemark {
+  message Request {
+    string chatroom = 1; // 群 ID
+    optional string remark = 2; // 必须提供，空字符串表示清除
+  }
+  message Response {}
+}
+
+// 发布或清除公告
+message SetAnnouncement {
+  message Request {
+    string chatroom = 1; // 群 ID
+    optional string content = 2; // 必须提供，空字符串表示清除
+  }
+  message Response {}
+}
+
+// 设置或清除本人群昵称
+message SetDisplayName {
+  message Request {
+    string chatroom = 1; // 群 ID
+    optional string display_name = 2; // 必须提供，空字符串表示清除
+  }
+  message Response {}
+}
+
+// 保存群到通讯录或取消保存
+message Save {
+  message Request {
+    string chatroom = 1; // 群 ID
+    optional bool enabled = 2; // 必须提供，false 表示取消保存
+  }
+  message Response {}
+}
+
+// 退出群聊
+message Quit {
+  message Request {
+    string chatroom = 1; // 群 ID
+  }
+  message Response {}
 }

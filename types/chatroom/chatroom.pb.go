@@ -93,7 +93,7 @@ type Member struct {
 	Province      string                 `protobuf:"bytes,11,opt,name=province,proto3" json:"province,omitempty"`                         // 省份
 	City          string                 `protobuf:"bytes,12,opt,name=city,proto3" json:"city,omitempty"`                                 // 城市
 	Signature     string                 `protobuf:"bytes,13,opt,name=signature,proto3" json:"signature,omitempty"`                       // 签名
-	Ticket        string                 `protobuf:"bytes,14,opt,name=ticket,proto3" json:"ticket,omitempty"`                             // v4 ticket
+	Ticket        string                 `protobuf:"bytes,14,opt,name=ticket,proto3" json:"ticket,omitempty"`                             // 从群成员发起好友申请时使用的票据
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -231,9 +231,7 @@ type Announcement struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`     // 正文
 	Editor        string                 `protobuf:"bytes,2,opt,name=editor,proto3" json:"editor,omitempty"`       // 编辑者
-	Version       int32                  `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`    // 版本
-	Status        int32                  `protobuf:"varint,4,opt,name=status,proto3" json:"status,omitempty"`      // 状态
-	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // 修改时间戳
+	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // 修改时间戳
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -282,23 +280,70 @@ func (x *Announcement) GetEditor() string {
 	return ""
 }
 
-func (x *Announcement) GetVersion() int32 {
-	if x != nil {
-		return x.Version
-	}
-	return 0
-}
-
-func (x *Announcement) GetStatus() int32 {
-	if x != nil {
-		return x.Status
-	}
-	return 0
-}
-
 func (x *Announcement) GetTimestamp() *timestamppb.Timestamp {
 	if x != nil {
 		return x.Timestamp
+	}
+	return nil
+}
+
+// 创建群的业务结果
+type CreateResult struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom           *contact.Contact       `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`                                               // 已创建群的联系人信息
+	FailedMembers      []string               `protobuf:"bytes,2,rep,name=failed_members,json=failedMembers,proto3" json:"failed_members,omitempty"`                // 已确认未成功加入的初始成员用户名
+	UnconfirmedMembers []string               `protobuf:"bytes,3,rep,name=unconfirmed_members,json=unconfirmedMembers,proto3" json:"unconfirmed_members,omitempty"` // 暂时无法确认是否加入的初始成员用户名
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CreateResult) Reset() {
+	*x = CreateResult{}
+	mi := &file_types_chatroom_chatroom_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateResult) ProtoMessage() {}
+
+func (x *CreateResult) ProtoReflect() protoreflect.Message {
+	mi := &file_types_chatroom_chatroom_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateResult.ProtoReflect.Descriptor instead.
+func (*CreateResult) Descriptor() ([]byte, []int) {
+	return file_types_chatroom_chatroom_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CreateResult) GetChatroom() *contact.Contact {
+	if x != nil {
+		return x.Chatroom
+	}
+	return nil
+}
+
+func (x *CreateResult) GetFailedMembers() []string {
+	if x != nil {
+		return x.FailedMembers
+	}
+	return nil
+}
+
+func (x *CreateResult) GetUnconfirmedMembers() []string {
+	if x != nil {
+		return x.UnconfirmedMembers
 	}
 	return nil
 }
@@ -323,13 +368,15 @@ const file_types_chatroom_chatroom_proto_rawDesc = "" +
 	"\bprovince\x18\v \x01(\tR\bprovince\x12\x12\n" +
 	"\x04city\x18\f \x01(\tR\x04city\x12\x1c\n" +
 	"\tsignature\x18\r \x01(\tR\tsignature\x12\x16\n" +
-	"\x06ticket\x18\x0e \x01(\tR\x06ticket\"\xac\x01\n" +
+	"\x06ticket\x18\x0e \x01(\tR\x06ticket\"z\n" +
 	"\fAnnouncement\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\tR\acontent\x12\x16\n" +
-	"\x06editor\x18\x02 \x01(\tR\x06editor\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\x05R\aversion\x12\x16\n" +
-	"\x06status\x18\x04 \x01(\x05R\x06status\x128\n" +
-	"\ttimestamp\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp*o\n" +
+	"\x06editor\x18\x02 \x01(\tR\x06editor\x128\n" +
+	"\ttimestamp\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\"\x94\x01\n" +
+	"\fCreateResult\x12,\n" +
+	"\bchatroom\x18\x01 \x01(\v2\x10.contact.ContactR\bchatroom\x12%\n" +
+	"\x0efailed_members\x18\x02 \x03(\tR\rfailedMembers\x12/\n" +
+	"\x13unconfirmed_members\x18\x03 \x03(\tR\x12unconfirmedMembers*o\n" +
 	"\n" +
 	"MemberRole\x12\x1b\n" +
 	"\x17MEMBER_ROLE_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -350,23 +397,26 @@ func file_types_chatroom_chatroom_proto_rawDescGZIP() []byte {
 }
 
 var file_types_chatroom_chatroom_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_types_chatroom_chatroom_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_types_chatroom_chatroom_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_types_chatroom_chatroom_proto_goTypes = []any{
 	(MemberRole)(0),               // 0: chatroom.MemberRole
 	(*Member)(nil),                // 1: chatroom.Member
 	(*Announcement)(nil),          // 2: chatroom.Announcement
-	(*contact.Avatar)(nil),        // 3: contact.Avatar
-	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
+	(*CreateResult)(nil),          // 3: chatroom.CreateResult
+	(*contact.Avatar)(nil),        // 4: contact.Avatar
+	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*contact.Contact)(nil),       // 6: contact.Contact
 }
 var file_types_chatroom_chatroom_proto_depIdxs = []int32{
 	0, // 0: chatroom.Member.role:type_name -> chatroom.MemberRole
-	3, // 1: chatroom.Member.avatar:type_name -> contact.Avatar
-	4, // 2: chatroom.Announcement.timestamp:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4, // 1: chatroom.Member.avatar:type_name -> contact.Avatar
+	5, // 2: chatroom.Announcement.timestamp:type_name -> google.protobuf.Timestamp
+	6, // 3: chatroom.CreateResult.chatroom:type_name -> contact.Contact
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_types_chatroom_chatroom_proto_init() }
@@ -380,7 +430,7 @@ func file_types_chatroom_chatroom_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_chatroom_chatroom_proto_rawDesc), len(file_types_chatroom_chatroom_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

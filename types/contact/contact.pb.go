@@ -134,8 +134,9 @@ func (Gender) EnumDescriptor() ([]byte, []int) {
 // 头像
 type Avatar struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Small         string                 `protobuf:"bytes,1,opt,name=small,proto3" json:"small,omitempty"` // 小图
-	Large         string                 `protobuf:"bytes,2,opt,name=large,proto3" json:"large,omitempty"` // 大图
+	Small         string                 `protobuf:"bytes,1,opt,name=small,proto3" json:"small,omitempty"`     // 小图
+	Large         string                 `protobuf:"bytes,2,opt,name=large,proto3" json:"large,omitempty"`     // 大图
+	Data          []byte                 `protobuf:"bytes,3,opt,name=data,proto3,oneof" json:"data,omitempty"` // 图片字节数据
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -182,6 +183,13 @@ func (x *Avatar) GetLarge() string {
 		return x.Large
 	}
 	return ""
+}
+
+func (x *Avatar) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
 }
 
 // 联系人信息
@@ -510,10 +518,12 @@ var File_types_contact_contact_proto protoreflect.FileDescriptor
 
 const file_types_contact_contact_proto_rawDesc = "" +
 	"\n" +
-	"\x1btypes/contact/contact.proto\x12\acontact\x1a\x17internal/patch/go.proto\"4\n" +
+	"\x1btypes/contact/contact.proto\x12\acontact\x1a\x17internal/patch/go.proto\"V\n" +
 	"\x06Avatar\x12\x14\n" +
 	"\x05small\x18\x01 \x01(\tR\x05small\x12\x14\n" +
-	"\x05large\x18\x02 \x01(\tR\x05large\"\xd0\x02\n" +
+	"\x05large\x18\x02 \x01(\tR\x05large\x12\x17\n" +
+	"\x04data\x18\x03 \x01(\fH\x00R\x04data\x88\x01\x01B\a\n" +
+	"\x05_data\"\xd0\x02\n" +
 	"\aContact\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x1a\n" +
 	"\bnickname\x18\x02 \x01(\tR\bnickname\x12\x16\n" +
@@ -591,6 +601,7 @@ func file_types_contact_contact_proto_init() {
 	if File_types_contact_contact_proto != nil {
 		return
 	}
+	file_types_contact_contact_proto_msgTypes[0].OneofWrappers = []any{}
 	file_types_contact_contact_proto_msgTypes[1].OneofWrappers = []any{
 		(*Contact_Friend)(nil),
 		(*Contact_Chatroom)(nil),

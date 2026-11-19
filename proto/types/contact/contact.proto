@@ -29,6 +29,7 @@ enum Gender {
 message Avatar {
   string small = 1; // 小图
   string large = 2; // 大图
+  optional bytes data = 3; // 图片字节数据
 }
 
 // 联系人信息

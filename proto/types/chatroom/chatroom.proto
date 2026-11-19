@@ -32,14 +32,19 @@ message Member {
   string province = 11; // 省份
   string city = 12; // 城市
   string signature = 13; // 签名
-  string ticket = 14; // v4 ticket
+  string ticket = 14; // 从群成员发起好友申请时使用的票据
 }
 
 // 群公告详情
 message Announcement {
   string content = 1; // 正文
   string editor = 2; // 编辑者
-  int32 version = 3; // 版本
-  int32 status = 4; // 状态
-  google.protobuf.Timestamp timestamp = 5; // 修改时间戳
+  google.protobuf.Timestamp timestamp = 3; // 修改时间戳
+}
+
+// 创建群的业务结果
+message CreateResult {
+  contact.Contact chatroom = 1; // 已创建群的联系人信息
+  repeated string failed_members = 2; // 已确认未成功加入的初始成员用户名
+  repeated string unconfirmed_members = 3; // 暂时无法确认是否加入的初始成员用户名
 }

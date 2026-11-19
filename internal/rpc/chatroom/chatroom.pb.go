@@ -9,6 +9,7 @@ package chatroomrpc
 import (
 	_ "github.com/golemwx/sdk/internal/patch"
 	chatroom "github.com/golemwx/sdk/types/chatroom"
+	contact "github.com/golemwx/sdk/types/contact"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -23,6 +24,155 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// 创建群
+type Create struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Create) Reset() {
+	*x = Create{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Create) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Create) ProtoMessage() {}
+
+func (x *Create) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Create.ProtoReflect.Descriptor instead.
+func (*Create) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{0}
+}
+
+// 查询群基础信息
+type Info struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Info) Reset() {
+	*x = Info{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Info) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Info) ProtoMessage() {}
+
+func (x *Info) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Info.ProtoReflect.Descriptor instead.
+func (*Info) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{1}
+}
+
+// 查询群公告
+type Announcement struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Announcement) Reset() {
+	*x = Announcement{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Announcement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Announcement) ProtoMessage() {}
+
+func (x *Announcement) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Announcement.ProtoReflect.Descriptor instead.
+func (*Announcement) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{2}
+}
+
+// 获取群二维码
+type QRCode struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QRCode) Reset() {
+	*x = QRCode{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QRCode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QRCode) ProtoMessage() {}
+
+func (x *QRCode) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QRCode.ProtoReflect.Descriptor instead.
+func (*QRCode) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{3}
+}
+
+// 查询完整成员列表
 type Members struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -31,7 +181,7 @@ type Members struct {
 
 func (x *Members) Reset() {
 	*x = Members{}
-	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[0]
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +193,7 @@ func (x *Members) String() string {
 func (*Members) ProtoMessage() {}
 
 func (x *Members) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[0]
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,19 +206,778 @@ func (x *Members) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Members.ProtoReflect.Descriptor instead.
 func (*Members) Descriptor() ([]byte, []int) {
-	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{0}
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{4}
+}
+
+// 发起添加成员，由 frame 选择直接添加或邀请
+type AddMembers struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddMembers) Reset() {
+	*x = AddMembers{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMembers) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMembers) ProtoMessage() {}
+
+func (x *AddMembers) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMembers.ProtoReflect.Descriptor instead.
+func (*AddMembers) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{5}
+}
+
+// 移除成员
+type RemoveMembers struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveMembers) Reset() {
+	*x = RemoveMembers{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveMembers) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveMembers) ProtoMessage() {}
+
+func (x *RemoveMembers) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveMembers.ProtoReflect.Descriptor instead.
+func (*RemoveMembers) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{6}
+}
+
+// 设置管理员
+type AddAdmins struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddAdmins) Reset() {
+	*x = AddAdmins{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddAdmins) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddAdmins) ProtoMessage() {}
+
+func (x *AddAdmins) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddAdmins.ProtoReflect.Descriptor instead.
+func (*AddAdmins) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{7}
+}
+
+// 取消管理员
+type RemoveAdmins struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveAdmins) Reset() {
+	*x = RemoveAdmins{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveAdmins) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveAdmins) ProtoMessage() {}
+
+func (x *RemoveAdmins) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveAdmins.ProtoReflect.Descriptor instead.
+func (*RemoveAdmins) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{8}
+}
+
+// 转让群主
+type TransferOwner struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransferOwner) Reset() {
+	*x = TransferOwner{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransferOwner) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransferOwner) ProtoMessage() {}
+
+func (x *TransferOwner) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransferOwner.ProtoReflect.Descriptor instead.
+func (*TransferOwner) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{9}
+}
+
+// 设置群名
+type SetName struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetName) Reset() {
+	*x = SetName{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetName) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetName) ProtoMessage() {}
+
+func (x *SetName) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetName.ProtoReflect.Descriptor instead.
+func (*SetName) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{10}
+}
+
+// 设置或清除本人对群的备注
+type SetRemark struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetRemark) Reset() {
+	*x = SetRemark{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetRemark) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetRemark) ProtoMessage() {}
+
+func (x *SetRemark) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetRemark.ProtoReflect.Descriptor instead.
+func (*SetRemark) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{11}
+}
+
+// 发布或清除公告
+type SetAnnouncement struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAnnouncement) Reset() {
+	*x = SetAnnouncement{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAnnouncement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAnnouncement) ProtoMessage() {}
+
+func (x *SetAnnouncement) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAnnouncement.ProtoReflect.Descriptor instead.
+func (*SetAnnouncement) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{12}
+}
+
+// 设置或清除本人群昵称
+type SetDisplayName struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDisplayName) Reset() {
+	*x = SetDisplayName{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDisplayName) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDisplayName) ProtoMessage() {}
+
+func (x *SetDisplayName) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDisplayName.ProtoReflect.Descriptor instead.
+func (*SetDisplayName) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{13}
+}
+
+// 保存群到通讯录或取消保存
+type Save struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Save) Reset() {
+	*x = Save{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Save) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Save) ProtoMessage() {}
+
+func (x *Save) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Save.ProtoReflect.Descriptor instead.
+func (*Save) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{14}
+}
+
+// 退出群聊
+type Quit struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Quit) Reset() {
+	*x = Quit{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Quit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Quit) ProtoMessage() {}
+
+func (x *Quit) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Quit.ProtoReflect.Descriptor instead.
+func (*Quit) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{15}
+}
+
+type CreateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Usernames     []string               `protobuf:"bytes,1,rep,name=usernames,proto3" json:"usernames,omitempty"` // 初始成员微信用户名
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRequest) Reset() {
+	*x = CreateRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRequest) ProtoMessage() {}
+
+func (x *CreateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Create_Request.ProtoReflect.Descriptor instead.
+func (*CreateRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *CreateRequest) GetUsernames() []string {
+	if x != nil {
+		return x.Usernames
+	}
+	return nil
+}
+
+type CreateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Result        *chatroom.CreateResult `protobuf:"bytes,1,opt,name=result,proto3" json:"result,omitempty"` // 群创建结果
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateResponse) Reset() {
+	*x = CreateResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateResponse) ProtoMessage() {}
+
+func (x *CreateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Create_Response.ProtoReflect.Descriptor instead.
+func (*CreateResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *CreateResponse) GetResult() *chatroom.CreateResult {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+type InfoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InfoRequest) Reset() {
+	*x = InfoRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InfoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InfoRequest) ProtoMessage() {}
+
+func (x *InfoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Info_Request.ProtoReflect.Descriptor instead.
+func (*InfoRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{1, 0}
+}
+
+func (x *InfoRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+type InfoResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      *contact.Contact       `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群联系人业务快照
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InfoResponse) Reset() {
+	*x = InfoResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InfoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InfoResponse) ProtoMessage() {}
+
+func (x *InfoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Info_Response.ProtoReflect.Descriptor instead.
+func (*InfoResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{1, 1}
+}
+
+func (x *InfoResponse) GetChatroom() *contact.Contact {
+	if x != nil {
+		return x.Chatroom
+	}
+	return nil
+}
+
+type AnnouncementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnnouncementRequest) Reset() {
+	*x = AnnouncementRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnnouncementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnnouncementRequest) ProtoMessage() {}
+
+func (x *AnnouncementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Announcement_Request.ProtoReflect.Descriptor instead.
+func (*AnnouncementRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{2, 0}
+}
+
+func (x *AnnouncementRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+type AnnouncementResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Announcement  *chatroom.Announcement `protobuf:"bytes,1,opt,name=announcement,proto3" json:"announcement,omitempty"` // 公告业务快照
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnnouncementResponse) Reset() {
+	*x = AnnouncementResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnnouncementResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnnouncementResponse) ProtoMessage() {}
+
+func (x *AnnouncementResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Announcement_Response.ProtoReflect.Descriptor instead.
+func (*AnnouncementResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{2, 1}
+}
+
+func (x *AnnouncementResponse) GetAnnouncement() *chatroom.Announcement {
+	if x != nil {
+		return x.Announcement
+	}
+	return nil
+}
+
+type QRCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QRCodeRequest) Reset() {
+	*x = QRCodeRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QRCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QRCodeRequest) ProtoMessage() {}
+
+func (x *QRCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QRCode_Request.ProtoReflect.Descriptor instead.
+func (*QRCodeRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{3, 0}
+}
+
+func (x *QRCodeRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+type QRCodeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Image         []byte                 `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"` // 二维码图片
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QRCodeResponse) Reset() {
+	*x = QRCodeResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QRCodeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QRCodeResponse) ProtoMessage() {}
+
+func (x *QRCodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QRCode_Response.ProtoReflect.Descriptor instead.
+func (*QRCodeResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{3, 1}
+}
+
+func (x *QRCodeResponse) GetImage() []byte {
+	if x != nil {
+		return x.Image
+	}
+	return nil
 }
 
 type MembersRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群标识
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MembersRequest) Reset() {
 	*x = MembersRequest{}
-	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[1]
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80,7 +989,7 @@ func (x *MembersRequest) String() string {
 func (*MembersRequest) ProtoMessage() {}
 
 func (x *MembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[1]
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -93,7 +1002,7 @@ func (x *MembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Members_Request.ProtoReflect.Descriptor instead.
 func (*MembersRequest) Descriptor() ([]byte, []int) {
-	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{0, 0}
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{4, 0}
 }
 
 func (x *MembersRequest) GetChatroom() string {
@@ -105,14 +1014,14 @@ func (x *MembersRequest) GetChatroom() string {
 
 type MembersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Members       []*chatroom.Member     `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"` // 群成员
+	Members       []*chatroom.Member     `protobuf:"bytes,1,rep,name=members,proto3" json:"members,omitempty"` // 缓存中已补全的成员业务资料
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MembersResponse) Reset() {
 	*x = MembersResponse{}
-	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[2]
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -124,7 +1033,7 @@ func (x *MembersResponse) String() string {
 func (*MembersResponse) ProtoMessage() {}
 
 func (x *MembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[2]
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -137,7 +1046,7 @@ func (x *MembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Members_Response.ProtoReflect.Descriptor instead.
 func (*MembersResponse) Descriptor() ([]byte, []int) {
-	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{0, 1}
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{4, 1}
 }
 
 func (x *MembersResponse) GetMembers() []*chatroom.Member {
@@ -147,18 +1056,1087 @@ func (x *MembersResponse) GetMembers() []*chatroom.Member {
 	return nil
 }
 
+type AddMembersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`   // 群 ID
+	Usernames     []string               `protobuf:"bytes,2,rep,name=usernames,proto3" json:"usernames,omitempty"` // 待加入的用户
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddMembersRequest) Reset() {
+	*x = AddMembersRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMembersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMembersRequest) ProtoMessage() {}
+
+func (x *AddMembersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMembers_Request.ProtoReflect.Descriptor instead.
+func (*AddMembersRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{5, 0}
+}
+
+func (x *AddMembersRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *AddMembersRequest) GetUsernames() []string {
+	if x != nil {
+		return x.Usernames
+	}
+	return nil
+}
+
+type AddMembersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddMembersResponse) Reset() {
+	*x = AddMembersResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddMembersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddMembersResponse) ProtoMessage() {}
+
+func (x *AddMembersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddMembers_Response.ProtoReflect.Descriptor instead.
+func (*AddMembersResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{5, 1}
+}
+
+type RemoveMembersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`   // 群 ID
+	Usernames     []string               `protobuf:"bytes,2,rep,name=usernames,proto3" json:"usernames,omitempty"` // 待移除的成员
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveMembersRequest) Reset() {
+	*x = RemoveMembersRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveMembersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveMembersRequest) ProtoMessage() {}
+
+func (x *RemoveMembersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveMembers_Request.ProtoReflect.Descriptor instead.
+func (*RemoveMembersRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{6, 0}
+}
+
+func (x *RemoveMembersRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *RemoveMembersRequest) GetUsernames() []string {
+	if x != nil {
+		return x.Usernames
+	}
+	return nil
+}
+
+type RemoveMembersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveMembersResponse) Reset() {
+	*x = RemoveMembersResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveMembersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveMembersResponse) ProtoMessage() {}
+
+func (x *RemoveMembersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveMembers_Response.ProtoReflect.Descriptor instead.
+func (*RemoveMembersResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{6, 1}
+}
+
+type AddAdminsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`   // 群 ID
+	Usernames     []string               `protobuf:"bytes,2,rep,name=usernames,proto3" json:"usernames,omitempty"` // 待设置的成员
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddAdminsRequest) Reset() {
+	*x = AddAdminsRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddAdminsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddAdminsRequest) ProtoMessage() {}
+
+func (x *AddAdminsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddAdmins_Request.ProtoReflect.Descriptor instead.
+func (*AddAdminsRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{7, 0}
+}
+
+func (x *AddAdminsRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *AddAdminsRequest) GetUsernames() []string {
+	if x != nil {
+		return x.Usernames
+	}
+	return nil
+}
+
+type AddAdminsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddAdminsResponse) Reset() {
+	*x = AddAdminsResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddAdminsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddAdminsResponse) ProtoMessage() {}
+
+func (x *AddAdminsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddAdmins_Response.ProtoReflect.Descriptor instead.
+func (*AddAdminsResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{7, 1}
+}
+
+type RemoveAdminsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`   // 群 ID
+	Usernames     []string               `protobuf:"bytes,2,rep,name=usernames,proto3" json:"usernames,omitempty"` // 待取消管理员身份的成员
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveAdminsRequest) Reset() {
+	*x = RemoveAdminsRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveAdminsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveAdminsRequest) ProtoMessage() {}
+
+func (x *RemoveAdminsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveAdmins_Request.ProtoReflect.Descriptor instead.
+func (*RemoveAdminsRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{8, 0}
+}
+
+func (x *RemoveAdminsRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *RemoveAdminsRequest) GetUsernames() []string {
+	if x != nil {
+		return x.Usernames
+	}
+	return nil
+}
+
+type RemoveAdminsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveAdminsResponse) Reset() {
+	*x = RemoveAdminsResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveAdminsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveAdminsResponse) ProtoMessage() {}
+
+func (x *RemoveAdminsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveAdmins_Response.ProtoReflect.Descriptor instead.
+func (*RemoveAdminsResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{8, 1}
+}
+
+type TransferOwnerRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
+	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"` // 新群主微信用户名
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransferOwnerRequest) Reset() {
+	*x = TransferOwnerRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransferOwnerRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransferOwnerRequest) ProtoMessage() {}
+
+func (x *TransferOwnerRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransferOwner_Request.ProtoReflect.Descriptor instead.
+func (*TransferOwnerRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *TransferOwnerRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *TransferOwnerRequest) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+type TransferOwnerResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransferOwnerResponse) Reset() {
+	*x = TransferOwnerResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransferOwnerResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransferOwnerResponse) ProtoMessage() {}
+
+func (x *TransferOwnerResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransferOwner_Response.ProtoReflect.Descriptor instead.
+func (*TransferOwnerResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{9, 1}
+}
+
+type SetNameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`         // 非空白群名
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetNameRequest) Reset() {
+	*x = SetNameRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetNameRequest) ProtoMessage() {}
+
+func (x *SetNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetName_Request.ProtoReflect.Descriptor instead.
+func (*SetNameRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{10, 0}
+}
+
+func (x *SetNameRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *SetNameRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type SetNameResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetNameResponse) Reset() {
+	*x = SetNameResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetNameResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetNameResponse) ProtoMessage() {}
+
+func (x *SetNameResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetName_Response.ProtoReflect.Descriptor instead.
+func (*SetNameResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{10, 1}
+}
+
+type SetRemarkRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`   // 群 ID
+	Remark        *string                `protobuf:"bytes,2,opt,name=remark,proto3,oneof" json:"remark,omitempty"` // 必须提供，空字符串表示清除
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetRemarkRequest) Reset() {
+	*x = SetRemarkRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetRemarkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetRemarkRequest) ProtoMessage() {}
+
+func (x *SetRemarkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetRemark_Request.ProtoReflect.Descriptor instead.
+func (*SetRemarkRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{11, 0}
+}
+
+func (x *SetRemarkRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *SetRemarkRequest) GetRemark() string {
+	if x != nil && x.Remark != nil {
+		return *x.Remark
+	}
+	return ""
+}
+
+type SetRemarkResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetRemarkResponse) Reset() {
+	*x = SetRemarkResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetRemarkResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetRemarkResponse) ProtoMessage() {}
+
+func (x *SetRemarkResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetRemark_Response.ProtoReflect.Descriptor instead.
+func (*SetRemarkResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{11, 1}
+}
+
+type SetAnnouncementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`     // 群 ID
+	Content       *string                `protobuf:"bytes,2,opt,name=content,proto3,oneof" json:"content,omitempty"` // 必须提供，空字符串表示清除
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAnnouncementRequest) Reset() {
+	*x = SetAnnouncementRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAnnouncementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAnnouncementRequest) ProtoMessage() {}
+
+func (x *SetAnnouncementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAnnouncement_Request.ProtoReflect.Descriptor instead.
+func (*SetAnnouncementRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{12, 0}
+}
+
+func (x *SetAnnouncementRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *SetAnnouncementRequest) GetContent() string {
+	if x != nil && x.Content != nil {
+		return *x.Content
+	}
+	return ""
+}
+
+type SetAnnouncementResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAnnouncementResponse) Reset() {
+	*x = SetAnnouncementResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAnnouncementResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAnnouncementResponse) ProtoMessage() {}
+
+func (x *SetAnnouncementResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAnnouncement_Response.ProtoReflect.Descriptor instead.
+func (*SetAnnouncementResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{12, 1}
+}
+
+type SetDisplayNameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`                                // 群 ID
+	DisplayName   *string                `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3,oneof" json:"display_name,omitempty"` // 必须提供，空字符串表示清除
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDisplayNameRequest) Reset() {
+	*x = SetDisplayNameRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDisplayNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDisplayNameRequest) ProtoMessage() {}
+
+func (x *SetDisplayNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDisplayName_Request.ProtoReflect.Descriptor instead.
+func (*SetDisplayNameRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{13, 0}
+}
+
+func (x *SetDisplayNameRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *SetDisplayNameRequest) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
+	}
+	return ""
+}
+
+type SetDisplayNameResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDisplayNameResponse) Reset() {
+	*x = SetDisplayNameResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDisplayNameResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDisplayNameResponse) ProtoMessage() {}
+
+func (x *SetDisplayNameResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDisplayName_Response.ProtoReflect.Descriptor instead.
+func (*SetDisplayNameResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{13, 1}
+}
+
+type SaveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"`      // 群 ID
+	Enabled       *bool                  `protobuf:"varint,2,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"` // 必须提供，false 表示取消保存
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveRequest) Reset() {
+	*x = SaveRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveRequest) ProtoMessage() {}
+
+func (x *SaveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Save_Request.ProtoReflect.Descriptor instead.
+func (*SaveRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{14, 0}
+}
+
+func (x *SaveRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+func (x *SaveRequest) GetEnabled() bool {
+	if x != nil && x.Enabled != nil {
+		return *x.Enabled
+	}
+	return false
+}
+
+type SaveResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveResponse) Reset() {
+	*x = SaveResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveResponse) ProtoMessage() {}
+
+func (x *SaveResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Save_Response.ProtoReflect.Descriptor instead.
+func (*SaveResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{14, 1}
+}
+
+type QuitRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chatroom      string                 `protobuf:"bytes,1,opt,name=chatroom,proto3" json:"chatroom,omitempty"` // 群 ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuitRequest) Reset() {
+	*x = QuitRequest{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuitRequest) ProtoMessage() {}
+
+func (x *QuitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Quit_Request.ProtoReflect.Descriptor instead.
+func (*QuitRequest) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{15, 0}
+}
+
+func (x *QuitRequest) GetChatroom() string {
+	if x != nil {
+		return x.Chatroom
+	}
+	return ""
+}
+
+type QuitResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuitResponse) Reset() {
+	*x = QuitResponse{}
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuitResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuitResponse) ProtoMessage() {}
+
+func (x *QuitResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_rpc_chatroom_chatroom_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Quit_Response.ProtoReflect.Descriptor instead.
+func (*QuitResponse) Descriptor() ([]byte, []int) {
+	return file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP(), []int{15, 1}
+}
+
 var File_internal_rpc_chatroom_chatroom_proto protoreflect.FileDescriptor
 
 const file_internal_rpc_chatroom_chatroom_proto_rawDesc = "" +
 	"\n" +
-	"$internal/rpc/chatroom/chatroom.proto\x12\frpc.chatroom\x1a\x17internal/patch/go.proto\x1a\x1dtypes/chatroom/chatroom.proto\"h\n" +
+	"$internal/rpc/chatroom/chatroom.proto\x12\frpc.chatroom\x1a\x17internal/patch/go.proto\x1a\x1dtypes/chatroom/chatroom.proto\x1a\x1btypes/contact/contact.proto\"m\n" +
+	"\x06Create\x1a'\n" +
+	"\aRequest\x12\x1c\n" +
+	"\tusernames\x18\x01 \x03(\tR\tusernames\x1a:\n" +
+	"\bResponse\x12.\n" +
+	"\x06result\x18\x01 \x01(\v2\x16.chatroom.CreateResultR\x06result\"g\n" +
+	"\x04Info\x1a%\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x1a8\n" +
+	"\bResponse\x12,\n" +
+	"\bchatroom\x18\x01 \x01(\v2\x10.contact.ContactR\bchatroom\"}\n" +
+	"\fAnnouncement\x1a%\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x1aF\n" +
+	"\bResponse\x12:\n" +
+	"\fannouncement\x18\x01 \x01(\v2\x16.chatroom.AnnouncementR\fannouncement\"Q\n" +
+	"\x06QRCode\x1a%\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x1a \n" +
+	"\bResponse\x12\x14\n" +
+	"\x05image\x18\x01 \x01(\fR\x05image\"h\n" +
 	"\aMembers\x1a%\n" +
 	"\aRequest\x12\x1a\n" +
 	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x1a6\n" +
 	"\bResponse\x12*\n" +
-	"\amembers\x18\x01 \x03(\v2\x10.chatroom.MemberR\amembers2S\n" +
-	"\aService\x12H\n" +
-	"\aMembers\x12\x1d.rpc.chatroom.Members.Request\x1a\x1e.rpc.chatroom.Members.ResponseB@ʵ\x03\x02\b\x01Z8github.com/golemwx/sdk/internal/rpc/chatroom;chatroomrpcb\x06proto3"
+	"\amembers\x18\x01 \x03(\v2\x10.chatroom.MemberR\amembers\"]\n" +
+	"\n" +
+	"AddMembers\x1aC\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1c\n" +
+	"\tusernames\x18\x02 \x03(\tR\tusernames\x1a\n" +
+	"\n" +
+	"\bResponse\"`\n" +
+	"\rRemoveMembers\x1aC\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1c\n" +
+	"\tusernames\x18\x02 \x03(\tR\tusernames\x1a\n" +
+	"\n" +
+	"\bResponse\"\\\n" +
+	"\tAddAdmins\x1aC\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1c\n" +
+	"\tusernames\x18\x02 \x03(\tR\tusernames\x1a\n" +
+	"\n" +
+	"\bResponse\"_\n" +
+	"\fRemoveAdmins\x1aC\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1c\n" +
+	"\tusernames\x18\x02 \x03(\tR\tusernames\x1a\n" +
+	"\n" +
+	"\bResponse\"^\n" +
+	"\rTransferOwner\x1aA\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1a\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x1a\n" +
+	"\n" +
+	"\bResponse\"P\n" +
+	"\aSetName\x1a9\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x1a\n" +
+	"\n" +
+	"\bResponse\"f\n" +
+	"\tSetRemark\x1aM\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1b\n" +
+	"\x06remark\x18\x02 \x01(\tH\x00R\x06remark\x88\x01\x01B\t\n" +
+	"\a_remark\x1a\n" +
+	"\n" +
+	"\bResponse\"o\n" +
+	"\x0fSetAnnouncement\x1aP\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1d\n" +
+	"\acontent\x18\x02 \x01(\tH\x00R\acontent\x88\x01\x01B\n" +
+	"\n" +
+	"\b_content\x1a\n" +
+	"\n" +
+	"\bResponse\"|\n" +
+	"\x0eSetDisplayName\x1a^\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12&\n" +
+	"\fdisplay_name\x18\x02 \x01(\tH\x00R\vdisplayName\x88\x01\x01B\x0f\n" +
+	"\r_display_name\x1a\n" +
+	"\n" +
+	"\bResponse\"d\n" +
+	"\x04Save\x1aP\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x12\x1d\n" +
+	"\aenabled\x18\x02 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +
+	"\n" +
+	"\b_enabled\x1a\n" +
+	"\n" +
+	"\bResponse\"9\n" +
+	"\x04Quit\x1a%\n" +
+	"\aRequest\x12\x1a\n" +
+	"\bchatroom\x18\x01 \x01(\tR\bchatroom\x1a\n" +
+	"\n" +
+	"\bResponse2\x8c\n" +
+	"\n" +
+	"\aService\x12E\n" +
+	"\x06Create\x12\x1c.rpc.chatroom.Create.Request\x1a\x1d.rpc.chatroom.Create.Response\x12?\n" +
+	"\x04Info\x12\x1a.rpc.chatroom.Info.Request\x1a\x1b.rpc.chatroom.Info.Response\x12W\n" +
+	"\fAnnouncement\x12\".rpc.chatroom.Announcement.Request\x1a#.rpc.chatroom.Announcement.Response\x12E\n" +
+	"\x06QRCode\x12\x1c.rpc.chatroom.QRCode.Request\x1a\x1d.rpc.chatroom.QRCode.Response\x12H\n" +
+	"\aMembers\x12\x1d.rpc.chatroom.Members.Request\x1a\x1e.rpc.chatroom.Members.Response\x12Q\n" +
+	"\n" +
+	"AddMembers\x12 .rpc.chatroom.AddMembers.Request\x1a!.rpc.chatroom.AddMembers.Response\x12Z\n" +
+	"\rRemoveMembers\x12#.rpc.chatroom.RemoveMembers.Request\x1a$.rpc.chatroom.RemoveMembers.Response\x12N\n" +
+	"\tAddAdmins\x12\x1f.rpc.chatroom.AddAdmins.Request\x1a .rpc.chatroom.AddAdmins.Response\x12W\n" +
+	"\fRemoveAdmins\x12\".rpc.chatroom.RemoveAdmins.Request\x1a#.rpc.chatroom.RemoveAdmins.Response\x12Z\n" +
+	"\rTransferOwner\x12#.rpc.chatroom.TransferOwner.Request\x1a$.rpc.chatroom.TransferOwner.Response\x12H\n" +
+	"\aSetName\x12\x1d.rpc.chatroom.SetName.Request\x1a\x1e.rpc.chatroom.SetName.Response\x12N\n" +
+	"\tSetRemark\x12\x1f.rpc.chatroom.SetRemark.Request\x1a .rpc.chatroom.SetRemark.Response\x12`\n" +
+	"\x0fSetAnnouncement\x12%.rpc.chatroom.SetAnnouncement.Request\x1a&.rpc.chatroom.SetAnnouncement.Response\x12]\n" +
+	"\x0eSetDisplayName\x12$.rpc.chatroom.SetDisplayName.Request\x1a%.rpc.chatroom.SetDisplayName.Response\x12?\n" +
+	"\x04Save\x12\x1a.rpc.chatroom.Save.Request\x1a\x1b.rpc.chatroom.Save.Response\x12?\n" +
+	"\x04Quit\x12\x1a.rpc.chatroom.Quit.Request\x1a\x1b.rpc.chatroom.Quit.ResponseB@ʵ\x03\x02\b\x01Z8github.com/golemwx/sdk/internal/rpc/chatroom;chatroomrpcb\x06proto3"
 
 var (
 	file_internal_rpc_chatroom_chatroom_proto_rawDescOnce sync.Once
@@ -172,22 +2150,103 @@ func file_internal_rpc_chatroom_chatroom_proto_rawDescGZIP() []byte {
 	return file_internal_rpc_chatroom_chatroom_proto_rawDescData
 }
 
-var file_internal_rpc_chatroom_chatroom_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_internal_rpc_chatroom_chatroom_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_internal_rpc_chatroom_chatroom_proto_goTypes = []any{
-	(*Members)(nil),         // 0: rpc.chatroom.Members
-	(*MembersRequest)(nil),  // 1: rpc.chatroom.Members.Request
-	(*MembersResponse)(nil), // 2: rpc.chatroom.Members.Response
-	(*chatroom.Member)(nil), // 3: chatroom.Member
+	(*Create)(nil),                  // 0: rpc.chatroom.Create
+	(*Info)(nil),                    // 1: rpc.chatroom.Info
+	(*Announcement)(nil),            // 2: rpc.chatroom.Announcement
+	(*QRCode)(nil),                  // 3: rpc.chatroom.QRCode
+	(*Members)(nil),                 // 4: rpc.chatroom.Members
+	(*AddMembers)(nil),              // 5: rpc.chatroom.AddMembers
+	(*RemoveMembers)(nil),           // 6: rpc.chatroom.RemoveMembers
+	(*AddAdmins)(nil),               // 7: rpc.chatroom.AddAdmins
+	(*RemoveAdmins)(nil),            // 8: rpc.chatroom.RemoveAdmins
+	(*TransferOwner)(nil),           // 9: rpc.chatroom.TransferOwner
+	(*SetName)(nil),                 // 10: rpc.chatroom.SetName
+	(*SetRemark)(nil),               // 11: rpc.chatroom.SetRemark
+	(*SetAnnouncement)(nil),         // 12: rpc.chatroom.SetAnnouncement
+	(*SetDisplayName)(nil),          // 13: rpc.chatroom.SetDisplayName
+	(*Save)(nil),                    // 14: rpc.chatroom.Save
+	(*Quit)(nil),                    // 15: rpc.chatroom.Quit
+	(*CreateRequest)(nil),           // 16: rpc.chatroom.Create.Request
+	(*CreateResponse)(nil),          // 17: rpc.chatroom.Create.Response
+	(*InfoRequest)(nil),             // 18: rpc.chatroom.Info.Request
+	(*InfoResponse)(nil),            // 19: rpc.chatroom.Info.Response
+	(*AnnouncementRequest)(nil),     // 20: rpc.chatroom.Announcement.Request
+	(*AnnouncementResponse)(nil),    // 21: rpc.chatroom.Announcement.Response
+	(*QRCodeRequest)(nil),           // 22: rpc.chatroom.QRCode.Request
+	(*QRCodeResponse)(nil),          // 23: rpc.chatroom.QRCode.Response
+	(*MembersRequest)(nil),          // 24: rpc.chatroom.Members.Request
+	(*MembersResponse)(nil),         // 25: rpc.chatroom.Members.Response
+	(*AddMembersRequest)(nil),       // 26: rpc.chatroom.AddMembers.Request
+	(*AddMembersResponse)(nil),      // 27: rpc.chatroom.AddMembers.Response
+	(*RemoveMembersRequest)(nil),    // 28: rpc.chatroom.RemoveMembers.Request
+	(*RemoveMembersResponse)(nil),   // 29: rpc.chatroom.RemoveMembers.Response
+	(*AddAdminsRequest)(nil),        // 30: rpc.chatroom.AddAdmins.Request
+	(*AddAdminsResponse)(nil),       // 31: rpc.chatroom.AddAdmins.Response
+	(*RemoveAdminsRequest)(nil),     // 32: rpc.chatroom.RemoveAdmins.Request
+	(*RemoveAdminsResponse)(nil),    // 33: rpc.chatroom.RemoveAdmins.Response
+	(*TransferOwnerRequest)(nil),    // 34: rpc.chatroom.TransferOwner.Request
+	(*TransferOwnerResponse)(nil),   // 35: rpc.chatroom.TransferOwner.Response
+	(*SetNameRequest)(nil),          // 36: rpc.chatroom.SetName.Request
+	(*SetNameResponse)(nil),         // 37: rpc.chatroom.SetName.Response
+	(*SetRemarkRequest)(nil),        // 38: rpc.chatroom.SetRemark.Request
+	(*SetRemarkResponse)(nil),       // 39: rpc.chatroom.SetRemark.Response
+	(*SetAnnouncementRequest)(nil),  // 40: rpc.chatroom.SetAnnouncement.Request
+	(*SetAnnouncementResponse)(nil), // 41: rpc.chatroom.SetAnnouncement.Response
+	(*SetDisplayNameRequest)(nil),   // 42: rpc.chatroom.SetDisplayName.Request
+	(*SetDisplayNameResponse)(nil),  // 43: rpc.chatroom.SetDisplayName.Response
+	(*SaveRequest)(nil),             // 44: rpc.chatroom.Save.Request
+	(*SaveResponse)(nil),            // 45: rpc.chatroom.Save.Response
+	(*QuitRequest)(nil),             // 46: rpc.chatroom.Quit.Request
+	(*QuitResponse)(nil),            // 47: rpc.chatroom.Quit.Response
+	(*chatroom.CreateResult)(nil),   // 48: chatroom.CreateResult
+	(*contact.Contact)(nil),         // 49: contact.Contact
+	(*chatroom.Announcement)(nil),   // 50: chatroom.Announcement
+	(*chatroom.Member)(nil),         // 51: chatroom.Member
 }
 var file_internal_rpc_chatroom_chatroom_proto_depIdxs = []int32{
-	3, // 0: rpc.chatroom.Members.Response.members:type_name -> chatroom.Member
-	1, // 1: rpc.chatroom.Service.Members:input_type -> rpc.chatroom.Members.Request
-	2, // 2: rpc.chatroom.Service.Members:output_type -> rpc.chatroom.Members.Response
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	48, // 0: rpc.chatroom.Create.Response.result:type_name -> chatroom.CreateResult
+	49, // 1: rpc.chatroom.Info.Response.chatroom:type_name -> contact.Contact
+	50, // 2: rpc.chatroom.Announcement.Response.announcement:type_name -> chatroom.Announcement
+	51, // 3: rpc.chatroom.Members.Response.members:type_name -> chatroom.Member
+	16, // 4: rpc.chatroom.Service.Create:input_type -> rpc.chatroom.Create.Request
+	18, // 5: rpc.chatroom.Service.Info:input_type -> rpc.chatroom.Info.Request
+	20, // 6: rpc.chatroom.Service.Announcement:input_type -> rpc.chatroom.Announcement.Request
+	22, // 7: rpc.chatroom.Service.QRCode:input_type -> rpc.chatroom.QRCode.Request
+	24, // 8: rpc.chatroom.Service.Members:input_type -> rpc.chatroom.Members.Request
+	26, // 9: rpc.chatroom.Service.AddMembers:input_type -> rpc.chatroom.AddMembers.Request
+	28, // 10: rpc.chatroom.Service.RemoveMembers:input_type -> rpc.chatroom.RemoveMembers.Request
+	30, // 11: rpc.chatroom.Service.AddAdmins:input_type -> rpc.chatroom.AddAdmins.Request
+	32, // 12: rpc.chatroom.Service.RemoveAdmins:input_type -> rpc.chatroom.RemoveAdmins.Request
+	34, // 13: rpc.chatroom.Service.TransferOwner:input_type -> rpc.chatroom.TransferOwner.Request
+	36, // 14: rpc.chatroom.Service.SetName:input_type -> rpc.chatroom.SetName.Request
+	38, // 15: rpc.chatroom.Service.SetRemark:input_type -> rpc.chatroom.SetRemark.Request
+	40, // 16: rpc.chatroom.Service.SetAnnouncement:input_type -> rpc.chatroom.SetAnnouncement.Request
+	42, // 17: rpc.chatroom.Service.SetDisplayName:input_type -> rpc.chatroom.SetDisplayName.Request
+	44, // 18: rpc.chatroom.Service.Save:input_type -> rpc.chatroom.Save.Request
+	46, // 19: rpc.chatroom.Service.Quit:input_type -> rpc.chatroom.Quit.Request
+	17, // 20: rpc.chatroom.Service.Create:output_type -> rpc.chatroom.Create.Response
+	19, // 21: rpc.chatroom.Service.Info:output_type -> rpc.chatroom.Info.Response
+	21, // 22: rpc.chatroom.Service.Announcement:output_type -> rpc.chatroom.Announcement.Response
+	23, // 23: rpc.chatroom.Service.QRCode:output_type -> rpc.chatroom.QRCode.Response
+	25, // 24: rpc.chatroom.Service.Members:output_type -> rpc.chatroom.Members.Response
+	27, // 25: rpc.chatroom.Service.AddMembers:output_type -> rpc.chatroom.AddMembers.Response
+	29, // 26: rpc.chatroom.Service.RemoveMembers:output_type -> rpc.chatroom.RemoveMembers.Response
+	31, // 27: rpc.chatroom.Service.AddAdmins:output_type -> rpc.chatroom.AddAdmins.Response
+	33, // 28: rpc.chatroom.Service.RemoveAdmins:output_type -> rpc.chatroom.RemoveAdmins.Response
+	35, // 29: rpc.chatroom.Service.TransferOwner:output_type -> rpc.chatroom.TransferOwner.Response
+	37, // 30: rpc.chatroom.Service.SetName:output_type -> rpc.chatroom.SetName.Response
+	39, // 31: rpc.chatroom.Service.SetRemark:output_type -> rpc.chatroom.SetRemark.Response
+	41, // 32: rpc.chatroom.Service.SetAnnouncement:output_type -> rpc.chatroom.SetAnnouncement.Response
+	43, // 33: rpc.chatroom.Service.SetDisplayName:output_type -> rpc.chatroom.SetDisplayName.Response
+	45, // 34: rpc.chatroom.Service.Save:output_type -> rpc.chatroom.Save.Response
+	47, // 35: rpc.chatroom.Service.Quit:output_type -> rpc.chatroom.Quit.Response
+	20, // [20:36] is the sub-list for method output_type
+	4,  // [4:20] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_internal_rpc_chatroom_chatroom_proto_init() }
@@ -195,13 +2254,17 @@ func file_internal_rpc_chatroom_chatroom_proto_init() {
 	if File_internal_rpc_chatroom_chatroom_proto != nil {
 		return
 	}
+	file_internal_rpc_chatroom_chatroom_proto_msgTypes[38].OneofWrappers = []any{}
+	file_internal_rpc_chatroom_chatroom_proto_msgTypes[40].OneofWrappers = []any{}
+	file_internal_rpc_chatroom_chatroom_proto_msgTypes[42].OneofWrappers = []any{}
+	file_internal_rpc_chatroom_chatroom_proto_msgTypes[44].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_rpc_chatroom_chatroom_proto_rawDesc), len(file_internal_rpc_chatroom_chatroom_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
