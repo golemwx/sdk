@@ -28,7 +28,7 @@ message Type {
 
 // 消息
 message Message {
-  int64 id = 1 [(go.field).name = 'ID']; // ID
+  uint64 id = 1 [(go.field).name = 'ID']; // 消息服务端 ID
   Type type = 2; // 类型
   Direction direction = 3; // 消息方向
   contact.Contact sender = 4; // 发送者
@@ -37,6 +37,7 @@ message Message {
   string content = 7; // 消息正文
   string raw = 8; // 消息原文
   google.protobuf.Timestamp timestamp = 9; // 消息时间
+  Message quote = 10; // 被引用消息的已知资料，发送引用回复时只需填写 ID
 
   oneof data {
     Text text = 20; // 文本
@@ -48,39 +49,38 @@ message Message {
     Position position = 26; // 位置
     AppCard app_card = 27; // 应用卡片
     System system = 28; // 微信聊天系统提示
+    Pat pat = 29; // 拍一拍，收发共用的消息载荷
     Link link = 100; // 链接
     File file = 101; // 文件
-    Quote quote = 102; // 引用
-    Music music = 103; // 音乐
-    Note note = 104; // 笔记
-    Record record = 105; // 聊天记录
-    MiniProgram mini_program = 106; // 小程序
-    Finder finder = 107; // 视频号
-    RedPacket red_packet = 108; // 红包
-    Transfer transfer = 109; // 转账
-    GroupCollection group_collection = 110; // 群收款
+    Music music = 102; // 音乐
+    Note note = 103; // 笔记
+    Record record = 104; // 聊天记录
+    MiniProgram mini_program = 105; // 小程序
+    Finder finder = 106; // 视频号
+    RedPacket red_packet = 107; // 红包
+    Transfer transfer = 108; // 转账
+    GroupCollection group_collection = 109; // 群收款
   }
 }
 
-// 微信聊天系统提示
+// 接收到的微信聊天系统提示，不可发送
 message System {
   oneof data {
     Revoke revoke = 1; // 已解析的消息撤回
-    Pat pat = 2; // 已解析的拍一拍
   }
 }
 
 // 撤回提示中的业务信息
 message Revoke {
   string conversation = 1; // 所属单聊或群会话用户名
-  int64 message_id = 2; // 被撤回消息的服务端 ID
+  uint64 message_id = 2; // 被撤回消息的服务端 ID
 }
 
 // 拍一拍业务信息
 message Pat {
   string conversation = 1; // 所属单聊或群会话用户名
   string from = 2; // 发起者用户名
-  string to = 3; // 被拍者用户名
+  string to = 3; // 被拍者用户名，发送时必填，会话使用 Message.receiver
 }
 
 // 消息文本
@@ -246,18 +246,6 @@ message File {
   Media media = 3; // CDN 上传后的媒体引用
 }
 
-// 引用
-message Quote {
-  int32 type = 1; // 原消息类型
-  int64 server_id = 2; // 原消息服务端 ID
-  string sender = 3; // 原消息发送者
-  string chat_user = 4; // 原消息所属会话用户
-  string display_name = 5; // 原消息发送者显示名称
-  string content = 6; // 原消息正文
-  string msg_source = 7; // 原消息来源信息
-  google.protobuf.Timestamp create_time = 8; // 原消息创建时间
-}
-
 // 音乐
 message Music {
   string app_id = 1; // 应用 ID
@@ -303,7 +291,7 @@ message RecordItem {
   string html_id = 6; // HTML 中的条目 ID
   int64 local_id = 7; // 本地消息 ID
   string message_uuid = 8; // 消息 UUID
-  string new_msg_id = 9; // 新消息 ID
+  uint64 new_msg_id = 9; // 原消息服务端 ID
   string sender = 10; // 发送者
   RecordSource source = 11; // 来源
   string source_head_url = 12; // 来源头像地址
@@ -397,7 +385,7 @@ message FinderMegaVideo {
 
 // 消息发送回执
 message Receipt {
-  int64 id = 1 [(go.field).name = "ID"]; // ID
+  uint64 id = 1 [(go.field).name = "ID"]; // 消息服务端 ID
   string receiver = 2; // 接收者
   string client_id = 3; // 客户端id
   optional Media media = 4; // 媒体数据

@@ -61,7 +61,7 @@ func TestRuntimeEvents(test *testing.T) {
 	runtime.enabled = true
 	events := []*eventtype.Event{
 		{Topic: topic.MessageText, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "hello"}}}}},
-		{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Pat{Pat: &messagetype.Pat{From: "alice", To: "bob"}}}}}}},
+		{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_Pat{Pat: &messagetype.Pat{From: "alice", To: "bob"}}}}},
 		{Topic: topic.SystemStart, Data: &eventtype.Event_SystemStart{SystemStart: &systemtype.Start{}}},
 		{Topic: topic.SystemStop, Data: &eventtype.Event_SystemStop{SystemStop: &systemtype.Stop{}}},
 		{Topic: topic.ContactUpdated, Data: &eventtype.Event_ContactUpdated{ContactUpdated: &contacttype.Updated{}}},
@@ -173,7 +173,7 @@ func (fixture *runtimeFixture) Send(ctx context.Context, message *messagetype.Me
 }
 
 // Revoke 提供测试消息撤回能力
-func (fixture *runtimeFixture) Revoke(ctx context.Context, receiver string, id int64) error {
+func (fixture *runtimeFixture) Revoke(ctx context.Context, receiver string, id uint64) error {
 	return nil
 }
 

@@ -25,7 +25,9 @@ func (fixture *serviceFixture) Send(ctx context.Context, message *messagetype.Me
 }
 
 // Revoke 补全公开消息接口
-func (fixture *serviceFixture) Revoke(ctx context.Context, target string, id int64) error { return nil }
+func (fixture *serviceFixture) Revoke(ctx context.Context, target string, id uint64) error {
+	return nil
+}
 
 // cdnServiceFixture 实现 CDN 上传能力以验证共享服务装配
 type cdnServiceFixture struct{}

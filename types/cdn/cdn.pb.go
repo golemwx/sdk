@@ -332,7 +332,7 @@ type ImageUploadResult struct {
 	Media         *message.Media         `protobuf:"bytes,1,opt,name=media,proto3" json:"media,omitempty"`                             // 正文媒体
 	Thumb         *message.Media         `protobuf:"bytes,2,opt,name=thumb,proto3" json:"thumb,omitempty"`                             // 缩略图媒体
 	HitMd5        bool                   `protobuf:"varint,3,opt,name=hit_md5,json=hitMd5,proto3" json:"hit_md5,omitempty"`            // 是否命中已有 MD5 资源
-	NewMsgID      int64                  `protobuf:"varint,4,opt,name=new_msg_id,json=newMsgId,proto3" json:"new_msg_id,omitempty"`    // CDN 上传生成的新消息 ID
+	NewMsgID      uint64                 `protobuf:"varint,4,opt,name=new_msg_id,json=newMsgId,proto3" json:"new_msg_id,omitempty"`    // CDN 上传生成的新消息 ID
 	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"` // CDN 上传创建时间
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -389,7 +389,7 @@ func (x *ImageUploadResult) GetHitMd5() bool {
 	return false
 }
 
-func (x *ImageUploadResult) GetNewMsgID() int64 {
+func (x *ImageUploadResult) GetNewMsgID() uint64 {
 	if x != nil {
 		return x.NewMsgID
 	}
@@ -410,7 +410,7 @@ type VideoUploadResult struct {
 	Thumb         *message.Media         `protobuf:"bytes,2,opt,name=thumb,proto3" json:"thumb,omitempty"`                          // 封面媒体
 	Duration      float64                `protobuf:"fixed64,3,opt,name=duration,proto3" json:"duration,omitempty"`                  // 视频时长，单位秒
 	HitMd5        bool                   `protobuf:"varint,4,opt,name=hit_md5,json=hitMd5,proto3" json:"hit_md5,omitempty"`         // 是否命中已有 MD5 资源
-	NewMsgID      int64                  `protobuf:"varint,5,opt,name=new_msg_id,json=newMsgId,proto3" json:"new_msg_id,omitempty"` // CDN 上传生成的新消息 ID
+	NewMsgID      uint64                 `protobuf:"varint,5,opt,name=new_msg_id,json=newMsgId,proto3" json:"new_msg_id,omitempty"` // CDN 上传生成的新消息 ID
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -473,7 +473,7 @@ func (x *VideoUploadResult) GetHitMd5() bool {
 	return false
 }
 
-func (x *VideoUploadResult) GetNewMsgID() int64 {
+func (x *VideoUploadResult) GetNewMsgID() uint64 {
 	if x != nil {
 		return x.NewMsgID
 	}
@@ -764,7 +764,7 @@ const file_types_cdn_cdn_proto_rawDesc = "" +
 	"\x05thumb\x18\x02 \x01(\v2\x0e.message.MediaR\x05thumb\x12\x17\n" +
 	"\ahit_md5\x18\x03 \x01(\bR\x06hitMd5\x12\x1c\n" +
 	"\n" +
-	"new_msg_id\x18\x04 \x01(\x03R\bnewMsgId\x12;\n" +
+	"new_msg_id\x18\x04 \x01(\x04R\bnewMsgId\x12;\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\"\xb2\x01\n" +
 	"\x11VideoUploadResult\x12$\n" +
@@ -773,7 +773,7 @@ const file_types_cdn_cdn_proto_rawDesc = "" +
 	"\bduration\x18\x03 \x01(\x01R\bduration\x12\x17\n" +
 	"\ahit_md5\x18\x04 \x01(\bR\x06hitMd5\x12\x1c\n" +
 	"\n" +
-	"new_msg_id\x18\x05 \x01(\x03R\bnewMsgId\"0\n" +
+	"new_msg_id\x18\x05 \x01(\x04R\bnewMsgId\"0\n" +
 	"\x1aMomentsImageUploadMetadata\x12\x12\n" +
 	"\x04size\x18\x01 \x01(\x03R\x04size\"W\n" +
 	"\x1aMomentsVideoUploadMetadata\x12\x12\n" +

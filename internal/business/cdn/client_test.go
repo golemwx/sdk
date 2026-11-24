@@ -87,7 +87,7 @@ func (implementation *cdnImplementation) UploadImage(ctx context.Context, metada
 	result := &cdntype.ImageUploadResult{
 		Media:    &messagetype.Media{FileID: "image-id", Size: size, AesKey: "image-key", Width: 640, Height: 480},
 		HitMd5:   true,
-		NewMsgID: 17,
+		NewMsgID: 18446744073709551615,
 	}
 	if !implementation.omitThumb {
 		result.Thumb = &messagetype.Media{FileID: "image-thumb-id", Size: 128, AesKey: "image-thumb-key", Width: 160, Height: 120}
@@ -114,7 +114,7 @@ func (implementation *cdnImplementation) UploadVideo(ctx context.Context, metada
 	result := &cdntype.VideoUploadResult{
 		Media:    &messagetype.Media{FileID: "video-id", Size: size, AesKey: "video-key", VideoFileID: "video-extra-id"},
 		Duration: 1.5,
-		NewMsgID: 23,
+		NewMsgID: 18446744073709551614,
 	}
 	if !implementation.omitThumb {
 		result.Thumb = &messagetype.Media{FileID: "video-thumb-id", Size: thumbSize, AesKey: "video-thumb-key"}
@@ -231,7 +231,7 @@ func TestUploadImageRecordPurpose(test *testing.T) {
 	if err != nil {
 		test.Fatal(err)
 	}
-	if implementation.imageMetadata.GetPurpose() != cdntype.UploadPurposeRecord || result.GetThumb().GetFileID() != "image-thumb-id" || !result.GetHitMd5() || result.GetNewMsgID() != 17 {
+	if implementation.imageMetadata.GetPurpose() != cdntype.UploadPurposeRecord || result.GetThumb().GetFileID() != "image-thumb-id" || !result.GetHitMd5() || result.GetNewMsgID() != 18446744073709551615 {
 		test.Fatalf("记录用途或图片上传结果不完整：%v %v", implementation.imageMetadata, result)
 	}
 
@@ -282,7 +282,7 @@ func TestUploadVideoRecordPurpose(test *testing.T) {
 	if implementation.videoMetadata.GetPurpose() != cdntype.UploadPurposeRecord || implementation.mediaSize != int64(len(content)) || implementation.thumbSize != int64(len(cover)) {
 		test.Fatalf("视频、封面或记录用途传输错误：%v %d %d", implementation.videoMetadata, implementation.mediaSize, implementation.thumbSize)
 	}
-	if result.GetMedia().GetVideoFileID() != "video-extra-id" || result.GetDuration() != 1.5 || result.GetNewMsgID() != 23 {
+	if result.GetMedia().GetVideoFileID() != "video-extra-id" || result.GetDuration() != 1.5 || result.GetNewMsgID() != 18446744073709551614 {
 		test.Fatalf("视频上传结果字段缺失：%v", result)
 	}
 	item := &messagetype.RecordItem{Message: &messagetype.Message{Data: &messagetype.Message_Video{

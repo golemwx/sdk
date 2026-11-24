@@ -151,19 +151,30 @@ func TestClientEventsRPC(test *testing.T) {
 	mask := &fieldmaskpb.FieldMask{Paths: []string{"nickname", "avatar.small"}}
 	timestamp := timestamppb.New(time.Unix(1700000000, 123456789))
 	announcement := &chatroomtype.Announcement{Content: "新公告", Editor: "alice", Timestamp: timestamp}
-	revoke := &messagetype.Message{ID: 8, Sender: before, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Revoke{Revoke: &messagetype.Revoke{Conversation: "room", MessageID: 5651784253545785523}}}}}
-	pat := &messagetype.Message{Sender: before, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Pat{Pat: &messagetype.Pat{Conversation: "room", From: "alice", To: "bob"}}}}}
+	revoke := &messagetype.Message{ID: 18446744073709551615, Sender: before, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Revoke{Revoke: &messagetype.Revoke{Conversation: "room", MessageID: 18446744073709551614}}}}}
+	pat := &messagetype.Message{Sender: before, Data: &messagetype.Message_Pat{Pat: &messagetype.Pat{Conversation: "room", From: "alice", To: "bob"}}}
+	quoted := &messagetype.Message{ID: 18446744073709551615, Sender: &contacttype.Contact{Username: "other-room"},
+		Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "原消息"}}}
 	cases := []struct {
 		event        *eventtype.Event // 待投递的业务事实
 		conversation string           // 实际聊天会话，空字符串表示不受租约筛选
 	}{
 		{&eventtype.Event{Topic: topic.MessageText, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: before, Direction: messagetype.DirectionInbound, Content: "hello", Timestamp: timestamp}}}, "alice"},
 		{&eventtype.Event{Topic: topic.MessageText, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: room, Receiver: before, Direction: messagetype.DirectionOutbound}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessageQuote, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: before, Quote: quoted,
+			Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "引用回复"}}}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessageEmoji, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: before, Quote: quoted,
+			Data: &messagetype.Message_Emoji{Emoji: &messagetype.Emoji{Media: &messagetype.Media{MD5: "emoji-md5"}}}}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessageImage, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: before, Quote: quoted,
+			Data: &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "image-id"}}}}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessageVideo, Data: &eventtype.Event_Message{Message: &messagetype.Message{Receiver: before, Direction: messagetype.DirectionOutbound, Quote: quoted,
+			Data: &messagetype.Message_Video{Video: &messagetype.Video{Media: &messagetype.Media{FileID: "video-id"}, Duration: 1.5}}}}}, "alice"},
 		{&eventtype.Event{Topic: topic.MessageSystem, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: room, Data: &messagetype.Message_System{System: &messagetype.System{}}}}}, "room"},
 		{&eventtype.Event{Topic: topic.MessageRevoked, Data: &eventtype.Event_Message{Message: revoke}}, "room"},
 		{&eventtype.Event{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: pat}}, "room"},
 		{&eventtype.Event{Topic: topic.MessageRevoked, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: before, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Revoke{Revoke: &messagetype.Revoke{MessageID: 42}}}}}}}, "alice"},
-		{&eventtype.Event{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Receiver: before, Direction: messagetype.DirectionOutbound, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Pat{Pat: &messagetype.Pat{From: "alice", To: "bob"}}}}}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Receiver: before, Direction: messagetype.DirectionOutbound, Data: &messagetype.Message_Pat{Pat: &messagetype.Pat{From: "alice", To: "bob"}}}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: before, Direction: messagetype.DirectionInbound, Data: &messagetype.Message_Pat{Pat: &messagetype.Pat{From: "alice", To: "bob"}}}}}, "alice"},
 		{&eventtype.Event{Topic: topic.SystemStart, Data: &eventtype.Event_SystemStart{SystemStart: &systemtype.Start{}}}, ""},
 		{&eventtype.Event{Topic: topic.SystemLogin, Data: &eventtype.Event_SystemLogin{SystemLogin: &systemtype.Login{QRCode: []byte{0xff, 0xd8, 0x00, 0x80, 0xfe, 0xff, 0xd9}}}}, ""},
 		{&eventtype.Event{Topic: topic.SystemLogin, Data: &eventtype.Event_SystemLogin{SystemLogin: &systemtype.Login{QRCodeURL: "https://example.com/login/qr"}}}, ""},
@@ -179,8 +190,8 @@ func TestClientEventsRPC(test *testing.T) {
 		{&eventtype.Event{Topic: topic.ChatroomLeft, Data: &eventtype.Event_ChatroomLeft{ChatroomLeft: &chatroomtype.Left{Chatroom: room, Reason: chatroomtype.LeaveReasonQuit}}}, "room"},
 		{&eventtype.Event{Topic: topic.ChatroomUpdated, Data: &eventtype.Event_ChatroomUpdated{ChatroomUpdated: &chatroomtype.Updated{Before: room, After: room, ChangedFields: mask}}}, "room"},
 		{&eventtype.Event{Topic: topic.ChatroomUpdated, Data: &eventtype.Event_ChatroomUpdated{ChatroomUpdated: &chatroomtype.Updated{Before: room}}}, "room"},
-		{&eventtype.Event{Topic: topic.ChatroomMemberJoined, Data: &eventtype.Event_ChatroomMemberJoined{ChatroomMemberJoined: &chatroomtype.MemberJoined{Chatroom: "room", Member: member, Operator: proto.String("inviter"), SourceMessageID: proto.Int64(19)}}}, "room"},
-		{&eventtype.Event{Topic: topic.ChatroomMemberLeft, Data: &eventtype.Event_ChatroomMemberLeft{ChatroomMemberLeft: &chatroomtype.MemberLeft{Chatroom: "room", Member: member, Reason: chatroomtype.LeaveReasonRemoved, Operator: proto.String("owner"), SourceMessageID: proto.Int64(20)}}}, "room"},
+		{&eventtype.Event{Topic: topic.ChatroomMemberJoined, Data: &eventtype.Event_ChatroomMemberJoined{ChatroomMemberJoined: &chatroomtype.MemberJoined{Chatroom: "room", Member: member, Operator: proto.String("inviter"), SourceMessageID: proto.Uint64(18446744073709551615)}}}, "room"},
+		{&eventtype.Event{Topic: topic.ChatroomMemberLeft, Data: &eventtype.Event_ChatroomMemberLeft{ChatroomMemberLeft: &chatroomtype.MemberLeft{Chatroom: "room", Member: member, Reason: chatroomtype.LeaveReasonRemoved, Operator: proto.String("owner"), SourceMessageID: proto.Uint64(18446744073709551614)}}}, "room"},
 		{&eventtype.Event{Topic: topic.ChatroomMemberUpdated, Data: &eventtype.Event_ChatroomMemberUpdated{ChatroomMemberUpdated: &chatroomtype.MemberUpdated{Chatroom: "room", Before: member, After: member, ChangedFields: mask}}}, "room"},
 		{&eventtype.Event{Topic: topic.ChatroomAnnouncementUpdated, Data: &eventtype.Event_ChatroomAnnouncementUpdated{ChatroomAnnouncementUpdated: &chatroomtype.AnnouncementUpdated{Chatroom: "room", After: announcement}}}, "room"},
 		{&eventtype.Event{Topic: topic.ChatroomAnnouncementUpdated, Data: &eventtype.Event_ChatroomAnnouncementUpdated{ChatroomAnnouncementUpdated: &chatroomtype.AnnouncementUpdated{Chatroom: "room", Before: announcement, After: &chatroomtype.Announcement{}}}}, "room"},

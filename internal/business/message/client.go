@@ -35,7 +35,7 @@ func (client *Client) Send(ctx context.Context, message *messagetype.Message) (*
 }
 
 // Revoke 撤回消息，保留并检查响应中的业务状态
-func (client *Client) Revoke(ctx context.Context, receiver string, id int64) error {
+func (client *Client) Revoke(ctx context.Context, receiver string, id uint64) error {
 	if err := fault.Context(ctx, "message.revoke"); err != nil {
 		return err
 	}

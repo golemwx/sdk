@@ -185,7 +185,7 @@ func (x *SendResponse) GetReceipt() *message.Receipt {
 
 type RevokeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	ID            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`            // 消息 ID
+	ID            uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`            // 消息服务端 ID
 	Receiver      string                 `protobuf:"bytes,2,opt,name=receiver,proto3" json:"receiver,omitempty"` // 接收者
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -221,7 +221,7 @@ func (*RevokeRequest) Descriptor() ([]byte, []int) {
 	return file_internal_rpc_message_message_proto_rawDescGZIP(), []int{1, 0}
 }
 
-func (x *RevokeRequest) GetID() int64 {
+func (x *RevokeRequest) GetID() uint64 {
 	if x != nil {
 		return x.ID
 	}
@@ -296,10 +296,11 @@ const file_internal_rpc_message_message_proto_rawDesc = "" +
 	"\aRequest\x12*\n" +
 	"\amessage\x18\x01 \x01(\v2\x10.message.MessageR\amessage\x1a6\n" +
 	"\bResponse\x12*\n" +
-	"\areceipt\x18\x01 \x01(\v2\x10.message.ReceiptR\areceipt\"y\n" +
-	"\x06Revoke\x1a5\n" +
-	"\aRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1a\n" +
+	"\areceipt\x18\x01 \x01(\v2\x10.message.ReceiptR\areceipt\"\x83\x01\n" +
+	"\x06Revoke\x1a?\n" +
+	"\aRequest\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\x04B\bʵ\x03\x04\n" +
+	"\x02IDR\x02id\x12\x1a\n" +
 	"\breceiver\x18\x02 \x01(\tR\breceiver\x1a8\n" +
 	"\bResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x18\n" +

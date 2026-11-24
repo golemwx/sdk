@@ -335,7 +335,7 @@ func eventConversation(event *eventtype.Event) string {
 		if conversation := message.GetSystem().GetRevoke().GetConversation(); conversation != "" {
 			return conversation
 		}
-		if conversation := message.GetSystem().GetPat().GetConversation(); conversation != "" {
+		if conversation := message.GetPat().GetConversation(); conversation != "" {
 			return conversation
 		}
 		if message.GetDirection() == messagetype.DirectionOutbound {

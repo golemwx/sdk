@@ -50,7 +50,7 @@ message ImageUploadResult {
   .message.Media media = 1; // 正文媒体
   .message.Media thumb = 2; // 缩略图媒体
   bool hit_md5 = 3; // 是否命中已有 MD5 资源
-  int64 new_msg_id = 4; // CDN 上传生成的新消息 ID
+  uint64 new_msg_id = 4; // CDN 上传生成的新消息 ID
   google.protobuf.Timestamp create_time = 5; // CDN 上传创建时间
 }
 
@@ -60,7 +60,7 @@ message VideoUploadResult {
   .message.Media thumb = 2; // 封面媒体
   double duration = 3; // 视频时长，单位秒
   bool hit_md5 = 4; // 是否命中已有 MD5 资源
-  int64 new_msg_id = 5; // CDN 上传生成的新消息 ID
+  uint64 new_msg_id = 5; // CDN 上传生成的新消息 ID
 }
 
 // 朋友圈图片 CDN 上传参数

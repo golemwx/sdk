@@ -20,9 +20,10 @@ const (
 	MessageNote            = "message::note"             // 笔记消息
 	MessageMiniProgram     = "message::mini_program"     // 小程序消息
 	MessageFinder          = "message::finder"           // 视频号消息
-	MessageQuote           = "message::quote"            // 引用消息
+	MessageQuote           = "message::quote"            // 文本引用消息
 	MessageFileNotify      = "message::file::notify"     // 文件通知消息
 	MessageMusic           = "message::music"            // 音乐消息
+	MessagePat             = "message::pat"              // 拍一拍
 	MessageRedPacket       = "message::red_packet"       // 红包消息
 	MessageTransfer        = "message::transfer"         // 转账消息
 	MessageGroupCollection = "message::group_collection" // 群收款消息
@@ -34,5 +35,4 @@ const (
 	MessageBusinessCard    = "message::business_card"    // 企业微信名片
 	MessageSystem          = "message::system"           // 微信系统提示及其子主题
 	MessageRevoked         = "message::system::revoke"   // 消息撤回通知
-	MessagePat             = "message::system::pat"      // 拍一拍
 )

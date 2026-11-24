@@ -75,6 +75,8 @@ go build -o hello.exe .
 
 命令通过 Kong 结构体标签声明，`Run` 可以绑定调用 context、插件实例和 `*types/command.Invocation`。`owner` 身份由 frame 确认，SDK 在执行命令前检查范围。词法解析仅在 SDK 内部使用。观察与消费统一使用 `*types/event.Event`，消息、系统、联系人和群载荷通过 oneof 提供，消费链排序与继续策略由 frame 实现。订阅 `topic.MessageAll` 会覆盖所有消息子主题，多条重叠订阅在同一模式只投递一次。
 
+消息能力提供 `Send` 和 `Revoke`。引用回复在 `Message.Quote` 中直接填写被引用的 Message，发送时只需原消息 ID，正文仍使用 Text、Emoji、Image 或 Video。拍一拍使用 Message.data 的 Pat 分支，通过同一个 Send 发送并返回 Receipt，目标会话填写 Receiver，被拍用户填写 Pat.To。服务端消息 ID 统一使用 uint64。具体用法见 [SDK 使用指南](docs/SDK使用指南.md)。
+
 frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的消息、联系人、群业务接口，再把同一个服务集传给所有插件的 `Open`。一个对象可以实现多个业务接口；服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
 
 租约以联系人 username 为目标，群租约覆盖整个群，不按发言成员拆分。插件必须显式续期，不能续期或释放其他插件的租约。`Client.Consume` 从消息、撤回、拍一拍或群载荷提取实际会话，在 RPC 前过滤其他租约持有者；系统和联系人事件没有聊天会话，正常消费。frame 路由也可查询 `Services.SessionHolder`，观察者与命令不受影响。自然到期先移除租约，再尽力调用原插件的 `OnLeaseExpired`，失败记录日志且不重试；主动释放、禁用、卸载、重载和断连清理不发送到期通知。

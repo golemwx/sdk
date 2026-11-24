@@ -13,8 +13,8 @@ func TestMessagePayloadRoundTrip(t *testing.T) {
 	createdAt := timestamppb.New(time.Date(2026, time.November, 17, 7, 30, 0, 0, time.UTC))
 
 	tests := []struct {
-		name    string
-		message *Message
+		name    string   // 业务场景
+		message *Message // 待编解码的消息
 	}{
 		{
 			name: "红包",
@@ -34,8 +34,12 @@ func TestMessagePayloadRoundTrip(t *testing.T) {
 					Record: &Record{
 						Items: []*RecordItem{
 							{
+								NewMsgID:   18446744073709551615,
 								CreateTime: createdAt,
 								Message: &Message{
+									ID: 18446744073709551615,
+									Quote: &Message{ID: 18446744073709551614,
+										Data: &Message_Image{Image: &Image{Media: &Media{FileID: "quoted-image"}}}},
 									Data: &Message_Text{Text: &Text{Content: "记录文本"}},
 								},
 							},

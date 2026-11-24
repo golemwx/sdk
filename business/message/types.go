@@ -25,7 +25,7 @@ var (
 	TypeNote           = messagetype.Type{Code: 4924, Desc: "笔记", Topic: topic.MessageNote, Direction: messagetype.DirectionMutual}             // 笔记消息
 	TypeMiniProgram    = messagetype.Type{Code: 4933, Desc: "小程序", Topic: topic.MessageMiniProgram, Direction: messagetype.DirectionInbound}    // 小程序消息
 	TypeFinder         = messagetype.Type{Code: 4951, Desc: "视频号", Topic: topic.MessageFinder, Direction: messagetype.DirectionInbound}         // 视频号消息
-	TypeQuote          = messagetype.Type{Code: 4957, Desc: "引用", Topic: topic.MessageQuote, Direction: messagetype.DirectionMutual}            // 引用消息
+	TypeQuote          = messagetype.Type{Code: 4957, Desc: "文本引用", Topic: topic.MessageQuote, Direction: messagetype.DirectionMutual}          // 文本引用消息
 	TypeFileNotify     = messagetype.Type{Code: 4974, Desc: "文件通知", Topic: topic.MessageFileNotify, Direction: messagetype.DirectionInbound}    // 文件通知消息
 	TypeMusic          = messagetype.Type{Code: 4976, Desc: "音乐", Topic: topic.MessageMusic, Direction: messagetype.DirectionMutual}            // 音乐消息
 	TypeVOIP           = messagetype.Type{Code: 50, Desc: "VoIP通话", Topic: topic.MessageVOIP, Direction: messagetype.DirectionInbound}          // VoIP通话消息

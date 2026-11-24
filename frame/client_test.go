@@ -37,6 +37,14 @@ type messageRecorder struct {
 
 // Send 接收插件发送的公共消息
 func (recorder *messageRecorder) Send(ctx context.Context, message *messagetype.Message) (*messagetype.Receipt, error) {
+	if pat := message.GetPat(); pat != nil {
+		select {
+		case recorder.values <- "pat:" + message.GetReceiver().GetUsername() + ":" + pat.To:
+			return &messagetype.Receipt{ID: 18446744073709551615, Receiver: message.GetReceiver().GetUsername()}, nil
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
 	select {
 	case recorder.values <- message.Content:
 	case <-ctx.Done():
@@ -53,7 +61,7 @@ func (recorder *messageRecorder) Send(ctx context.Context, message *messagetype.
 }
 
 // Revoke 提供反向消息能力的完整实现
-func (recorder *messageRecorder) Revoke(ctx context.Context, receiver string, id int64) error {
+func (recorder *messageRecorder) Revoke(ctx context.Context, receiver string, id uint64) error {
 	return nil
 }
 
@@ -200,6 +208,13 @@ func TestClientLifecycle(test *testing.T) {
 	// 新载荷通过真实插件进程进入两种回调，Stop 消费结果不会关闭插件入口
 	for index, event := range []*eventtype.Event{
 		{Topic: topic.MessageText, Data: &eventtype.Event_Message{Message: &messagetype.Message{Content: "hello"}}},
+		{Topic: topic.MessageImage, Data: &eventtype.Event_Message{Message: &messagetype.Message{
+			ID: 18446744073709551615, Type: &messagetype.Type{Code: 3, Topic: topic.MessageImage},
+			Sender: &contacttype.Contact{Username: "room"},
+			Quote: &messagetype.Message{ID: 18446744073709551614, Sender: &contacttype.Contact{Username: "other-room"},
+				Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "被引用的文本"}}},
+			Data: &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "image-id"}}},
+		}}},
 		{Topic: topic.SystemLogin, Data: &eventtype.Event_SystemLogin{SystemLogin: &systemtype.Login{
 			QRCode: []byte{0xff, 0xd8, 0x00, 0x80, 0xfe, 0xff, 0xd9}, QRCodeURL: "https://example.com/login/qr",
 		}}},
@@ -211,15 +226,15 @@ func TestClientLifecycle(test *testing.T) {
 		}}},
 		{Topic: topic.ChatroomMemberJoined, Data: &eventtype.Event_ChatroomMemberJoined{ChatroomMemberJoined: &chatroomtype.MemberJoined{
 			Chatroom: "room", Member: &chatroomtype.Member{Username: "alice", Ticket: "friend-ticket"},
-			Operator: proto.String("inviter"), SourceMessageID: proto.Int64(19),
+			Operator: proto.String("inviter"), SourceMessageID: proto.Uint64(18446744073709551615),
 		}}},
 		{Topic: topic.MessageRevoked, Data: &eventtype.Event_Message{Message: &messagetype.Message{
 			ID: 8, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Revoke{
 				Revoke: &messagetype.Revoke{Conversation: "room", MessageID: 5651784253545785523},
 			}}},
 		}}},
-		{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_System{
-			System: &messagetype.System{Data: &messagetype.System_Pat{Pat: &messagetype.Pat{Conversation: "room", From: "alice", To: "bob"}}},
+		{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: &messagetype.Message{Data: &messagetype.Message_Pat{
+			Pat: &messagetype.Pat{Conversation: "room", From: "alice", To: "bob"},
 		}}}},
 	} {
 		event.ID = event.Topic + "/" + strconv.Itoa(index)
@@ -230,7 +245,11 @@ func TestClientLifecycle(test *testing.T) {
 		if handled, err := client.Consume(ctx, event); err != nil || !handled {
 			test.Fatalf("非文本事件也应进入消费者：%v %v", handled, err)
 		}
-		expectMessages(test, recorder, "observe:old", "consume:old")
+		if event.GetMessage().GetPat() != nil {
+			expectMessages(test, recorder, "observe:old", "pat:room:alice", "consume:old")
+		} else {
+			expectMessages(test, recorder, "observe:old", "consume:old")
+		}
 		expectEventReports(ctx, test, recorder, event)
 	}
 	_, err = client.Command(ctx, &commandtype.Invocation{Raw: "/config new"})

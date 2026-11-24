@@ -25,7 +25,7 @@ message Send {
 
 message Revoke {
   message Request {
-    int64 id = 1; // 消息 ID
+    uint64 id = 1 [(go.field).name = "ID"]; // 消息服务端 ID
     string receiver = 2; // 接收者
   }
   message Response {
