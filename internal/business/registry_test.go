@@ -3,6 +3,10 @@ package business
 import (
 	"reflect"
 	"testing"
+
+	favoriteability "github.com/golemwx/sdk/business/favorite"
+	labelability "github.com/golemwx/sdk/business/label"
+	"google.golang.org/grpc"
 )
 
 // TestRegistryClients 验证注册表中每个业务类型都有可注入的客户端
@@ -41,5 +45,22 @@ func TestRegistrationsReturnsCopy(test *testing.T) {
 	Registrations()[0] = Registration{}
 	if current := Registrations()[0].Interface; current != original[0].Interface {
 		test.Fatalf("修改副本影响了内部注册信息：%v", current)
+	}
+}
+
+// TestRegistryRegistersFavoriteAndLabel 验证 frame 注册表发布收藏和标签 RPC 服务
+func TestRegistryRegistersFavoriteAndLabel(test *testing.T) {
+	server := grpc.NewServer()
+	defer server.Stop()
+	RegisterServices(server, map[reflect.Type]any{
+		reflect.TypeFor[favoriteability.Ability](): struct{ favoriteability.Ability }{},
+		reflect.TypeFor[labelability.Ability]():    struct{ labelability.Ability }{},
+	})
+
+	services := server.GetServiceInfo()
+	for _, name := range []string{"rpc.favorite.Service", "rpc.label.Service"} {
+		if _, exists := services[name]; !exists {
+			test.Errorf("注册表未注册业务服务 %q", name)
+		}
 	}
 }

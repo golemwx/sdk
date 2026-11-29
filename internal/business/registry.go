@@ -8,10 +8,14 @@ import (
 	cdnability "github.com/golemwx/sdk/business/cdn"
 	chatroomability "github.com/golemwx/sdk/business/chatroom"
 	contactability "github.com/golemwx/sdk/business/contact"
+	favoriteability "github.com/golemwx/sdk/business/favorite"
+	labelability "github.com/golemwx/sdk/business/label"
 	messageability "github.com/golemwx/sdk/business/message"
 	cdnadapter "github.com/golemwx/sdk/internal/business/cdn"
 	chatroomadapter "github.com/golemwx/sdk/internal/business/chatroom"
 	contactadapter "github.com/golemwx/sdk/internal/business/contact"
+	favoriteadapter "github.com/golemwx/sdk/internal/business/favorite"
+	labeladapter "github.com/golemwx/sdk/internal/business/label"
 	messageadapter "github.com/golemwx/sdk/internal/business/message"
 	"google.golang.org/grpc"
 )
@@ -58,6 +62,24 @@ var registrations = []Registration{
 		},
 		RegisterServer: func(server *grpc.Server, implementation any) {
 			chatroomadapter.Register(server, implementation.(chatroomability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[favoriteability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return favoriteadapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			favoriteadapter.Register(server, implementation.(favoriteability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[labelability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return labeladapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			labeladapter.Register(server, implementation.(labelability.Ability))
 		},
 	},
 }

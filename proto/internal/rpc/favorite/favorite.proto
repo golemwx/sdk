@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package rpc.favorite;
+
+import "internal/patch/go.proto";
+import "types/favorite/favorite.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/favorite;favoriterpc";
+option (go.lint).all = true;
+
+// 收藏业务服务
+service Service {
+  rpc GetInfo(GetInfo.Request) returns (GetInfo.Response);
+  rpc BatchGetItems(BatchGetItems.Request) returns (BatchGetItems.Response);
+  rpc BatchDelete(BatchDelete.Request) returns (BatchDelete.Response);
+  rpc Sync(Sync.Request) returns (Sync.Response);
+  rpc Share(Share.Request) returns (Share.Response);
+  rpc CheckCDN(CheckCDN.Request) returns (CheckCDN.Response);
+}
+
+// 获取收藏空间信息
+message GetInfo {
+  message Request {}
+  message Response {
+    .favorite.Info info = 1; // 收藏空间信息
+  }
+}
+
+// 批量获取收藏内容
+message BatchGetItems {
+  message Request {
+    repeated int32 ids = 1; // 收藏标识
+  }
+  message Response {
+    .favorite.BatchGetResult result = 1; // 收藏内容
+  }
+}
+
+// 批量删除收藏
+message BatchDelete {
+  message Request {
+    repeated int32 ids = 1; // 收藏标识
+  }
+  message Response {
+    .favorite.BatchDeleteResult result = 1; // 逐项删除结果
+  }
+}
+
+// 同步一页收藏变更
+message Sync {
+  message Request {
+    bytes key = 1; // 首次同步留空，后续传入上次返回的游标
+  }
+  message Response {
+    .favorite.SyncResult result = 1; // 当前页及后续游标
+  }
+}
+
+// 分享收藏
+message Share {
+  message Request {
+    string receiver = 1; // 接收者用户名
+    repeated uint32 ids = 2; // 收藏标识
+    uint32 scene = 3; // 分享场景
+  }
+  message Response {
+    .favorite.ShareResult result = 1; // 分享链接
+  }
+}
+
+// 检查收藏媒体 CDN
+message CheckCDN {
+  message Request {
+    repeated .favorite.CDNItem items = 1; // 待检查媒体
+  }
+  message Response {
+    .favorite.CheckCDNResult result = 1; // 媒体检查结果
+  }
+}

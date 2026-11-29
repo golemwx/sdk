@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package favorite;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/favorite;favoritetype";
+option (go.lint).all = true;
+
+// 收藏空间信息
+message Info {
+  uint64 used_size = 1; // 已使用容量，单位字节
+  uint64 total_size = 2; // 总容量，单位字节
+  uint64 max_file_size = 3; // 单个文件最大容量，单位字节
+  int32 max_auto_upload_size = 4; // 自动上传大小限制
+  int32 max_auto_download_size = 5; // 自动下载大小限制
+}
+
+// 收藏内容
+message Item {
+  uint32 id = 1; // 收藏标识
+  int32 status = 2; // 收藏状态
+  string object = 3; // 收藏内容
+  uint32 update_time = 4; // 更新时间
+  uint32 update_sequence = 5; // 更新序列
+}
+
+// 收藏变更摘要
+message SyncItem {
+  int32 id = 1; // 收藏标识
+  int32 type = 2; // 收藏类型
+  uint32 update_time = 3; // 更新时间
+  uint32 update_sequence = 4; // 更新序列
+}
+
+// 一页收藏变更及后续游标
+message SyncResult {
+  repeated SyncItem items = 1; // 本页收藏变更
+  bytes key = 2; // 下次同步游标
+  bool has_more = 3; // 是否还有后续页面
+}
+
+// 批量获取收藏结果
+message BatchGetResult {
+  repeated Item items = 1; // 收藏内容
+}
+
+// 单项收藏删除结果
+message DeleteEntry {
+  int32 code = 1; // 删除结果码
+  uint32 id = 2; // 收藏标识
+}
+
+// 批量删除收藏结果
+message BatchDeleteResult {
+  repeated DeleteEntry results = 1; // 逐项删除结果
+}
+
+// 收藏分享结果
+message ShareResult {
+  repeated string urls = 1; // 分享链接
+}
+
+// 收藏媒体 CDN 检查项
+message CDNItem {
+  string id = 1; // 资源标识
+  string md5 = 2; // 资源摘要
+  string head256_md5 = 3 [(go.field).name = 'Head256MD5']; // 文件头部摘要
+  uint32 size = 4; // 资源大小，单位字节
+  uint32 source_type = 5; // 资源来源类型
+  string source_id = 6; // 资源来源标识
+  bool is_thumbnail = 7; // 是否检查缩略图
+}
+
+// 收藏媒体 CDN 检查结果项
+message CDNEntry {
+  string id = 1; // 文件标识
+  string md5 = 2; // 文件摘要
+  string head256_md5 = 3 [(go.field).name = 'Head256MD5']; // 文件头部摘要
+  uint32 size = 4; // 文件大小，单位字节
+  string url = 5; // 文件 URL
+  string aes_key = 6; // 文件加密密钥
+  int32 encrypt_version = 7; // 加密版本
+  string media_id = 8; // 媒体标识
+  int32 status = 9; // 检查状态
+  int32 data_status = 10; // 数据状态
+}
+
+// 收藏媒体 CDN 检查结果
+message CheckCDNResult {
+  repeated CDNEntry entries = 1; // 媒体检查结果
+}

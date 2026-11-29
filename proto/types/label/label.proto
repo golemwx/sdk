@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package label;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/label;labeltype";
+option (go.lint).all = true;
+
+// 联系人标签
+message Label {
+  uint32 id = 1; // 标签标识
+  string name = 2; // 标签名称
+}

@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package rpc.label;
+
+import "internal/patch/go.proto";
+import "types/label/label.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/label;labelrpc";
+option (go.lint).all = true;
+
+// 联系人标签业务服务
+service Service {
+  rpc List(List.Request) returns (List.Response);
+  rpc Add(Add.Request) returns (Add.Response);
+  rpc Delete(Delete.Request) returns (Delete.Response);
+  rpc Update(Update.Request) returns (Update.Response);
+  rpc ModifyContactLabels(ModifyContactLabels.Request) returns (ModifyContactLabels.Response);
+}
+
+// 获取账号标签列表
+message List {
+  message Request {}
+  message Response {
+    repeated .label.Label labels = 1; // 标签列表
+  }
+}
+
+// 新增联系人标签
+message Add {
+  message Request {
+    string name = 1; // 标签名称
+  }
+  message Response {
+    .label.Label label = 1; // 新建标签
+  }
+}
+
+// 删除联系人标签
+message Delete {
+  message Request {
+    repeated uint32 ids = 1; // 标签标识
+  }
+  message Response {}
+}
+
+// 修改标签名称
+message Update {
+  message Request {
+    uint32 id = 1; // 标签标识
+    string name = 2; // 新标签名称
+  }
+  message Response {}
+}
+
+// 替换联系人的标签集合
+message ModifyContactLabels {
+  message Request {
+    repeated string usernames = 1; // 联系人用户名
+    repeated uint32 ids = 2; // 完整标签集合，空列表表示清空
+  }
+  message Response {}
+}
