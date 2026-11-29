@@ -17,9 +17,31 @@ type commandRoot struct {
 	Secret echoCommand `cmd:"" name:"secret" scope:"owner"`         // 管理员命令
 }
 
+// parentCommandRoot 声明带子命令的父命令
+type parentCommandRoot struct {
+	Parent struct {
+		Echo echoCommand `cmd:"" name:"echo" help:"回显"` // 需要文本的叶子命令
+	} `cmd:"" name:"parent" help:"父命令"` // 父命令
+}
+
+// exampleCommandRoot 声明与示例插件一致的 /example call 命令
+type exampleCommandRoot struct {
+	Example struct {
+		Call echoCommand `cmd:"" name:"call" help:"调用能力"` // 需要文本的子命令
+	} `cmd:"" name:"example" help:"示例插件命令"` // 命令前缀
+}
+
 // echoCommand 保存一次命令的参数
 type echoCommand struct {
 	Text string `arg:"" help:"文本"` // 文本
+}
+
+// businessFailureCommand 声明用于确认业务错误仍按错误返回的命令
+type businessFailureCommand struct{}
+
+// Run 模拟参数解析完成后的业务失败
+func (*businessFailureCommand) Run(context.Context) error {
+	return status.Error(codes.InvalidArgument, "业务参数被拒绝")
 }
 
 // commandSink 接收并发执行结果
@@ -71,6 +93,57 @@ func TestSetExecution(test *testing.T) {
 	}
 }
 
+// TestSetParentWithoutChildReturnsHelp 验证只输入父命令时返回该节点帮助
+func TestSetParentWithoutChildReturnsHelp(test *testing.T) {
+	set, err := NewSet(&parentCommandRoot{})
+	if err != nil {
+		test.Fatal(err)
+	}
+
+	help, err := set.Run(context.Background(), &commandtype.Invocation{Raw: "/parent"}, nil)
+	if err != nil || !strings.Contains(help, "父命令") || !strings.Contains(help, "echo") {
+		test.Fatalf("父命令帮助未返回：%q, %v", help, err)
+	}
+
+	notice, err := set.Run(context.Background(), &commandtype.Invocation{Raw: "/parent echo"}, nil)
+	if err != nil || !strings.Contains(notice, "缺少参数 <text>") || !strings.Contains(notice, "用法: /parent echo <text>") {
+		test.Fatalf("叶子命令缺参应返回具体提示和帮助：%q, %v", notice, err)
+	}
+
+	notice, err = set.Run(context.Background(), &commandtype.Invocation{Raw: "/parent echo value extra"}, nil)
+	if err != nil || !strings.Contains(notice, "存在多余参数") || !strings.Contains(notice, "用法: /parent echo <text>") {
+		test.Fatalf("叶子命令多参应返回提示和帮助：%q, %v", notice, err)
+	}
+}
+
+// TestSetNestedCommandMissingArgumentReturnsHelp 验证嵌套叶子命令缺参返回对应帮助
+func TestSetNestedCommandMissingArgumentReturnsHelp(test *testing.T) {
+	set, err := NewSet(&exampleCommandRoot{})
+	if err != nil {
+		test.Fatal(err)
+	}
+
+	notice, err := set.Run(test.Context(), &commandtype.Invocation{Raw: "/example call"}, nil)
+	if err != nil || !strings.Contains(notice, "缺少参数 <text>") ||
+		!strings.Contains(notice, "用法: /example call <text>") || !strings.Contains(notice, "调用能力") {
+		test.Fatalf("嵌套命令缺少参数时应返回 SDK 帮助：%q, %v", notice, err)
+	}
+}
+
+// TestSetExecutionErrorRemainsError 验证命令 Run 产生的业务错误不被包装为参数帮助
+func TestSetExecutionErrorRemainsError(test *testing.T) {
+	set, err := NewSet(&struct {
+		Fail businessFailureCommand `cmd:"" name:"fail" help:"模拟业务失败"` // 失败命令
+	}{})
+	if err != nil {
+		test.Fatal(err)
+	}
+	text, err := set.Run(test.Context(), &commandtype.Invocation{Raw: "/fail"}, &struct{}{})
+	if text != "" || status.Code(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "业务参数被拒绝") {
+		test.Fatalf("命令业务错误被误分类：%q, %v", text, err)
+	}
+}
+
 // TestSetDuplicateAliases 验证同层主命令或子命令的别名不能产生歧义
 func TestSetDuplicateAliases(test *testing.T) {
 	for _, declaration := range []any{
@@ -107,6 +180,10 @@ func TestSetInheritedScope(test *testing.T) {
 	}
 	if set.Schema().Roots[0].Children[0].Scope != commandtype.ScopeOwner {
 		test.Fatal("子命令必须继承管理员范围")
+	}
+	_, err = set.Run(context.Background(), &commandtype.Invocation{Raw: "/admin"}, nil)
+	if status.Code(err) != codes.PermissionDenied {
+		test.Fatalf("管理员父命令不能在授权前显示帮助：%v", err)
 	}
 	sink := &commandSink{results: make(chan string, 1)}
 	_, err = set.Run(context.Background(), &commandtype.Invocation{Raw: "/admin echo value"}, sink)
