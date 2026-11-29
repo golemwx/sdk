@@ -61,6 +61,14 @@ func (services *Services) SessionHolder(target string) string {
 	return services.hub.Holder(target)
 }
 
+// CallCapability 由 Frame 宿主按全局能力名调用共享索引中的唯一提供者
+func (services *Services) CallCapability(ctx context.Context, request *capabilitytype.Request) (*capabilitytype.Result, error) {
+	if services == nil || services.hub == nil {
+		return nil, status.Error(codes.FailedPrecondition, "Frame 服务尚未初始化")
+	}
+	return services.hub.CallHost(ctx, request)
+}
+
 // boundServices 将框架能力绑定到实际连接，RPC 不接受调用者填写身份
 type boundServices struct {
 	services *Services // 同部署服务集合

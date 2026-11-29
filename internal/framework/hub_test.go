@@ -200,3 +200,21 @@ func TestCapabilityRouting(test *testing.T) {
 		test.Fatalf("移除连接后应重建映射：%v %v", result, err)
 	}
 }
+
+// TestHostCapabilityRouting 验证宿主复用优先级索引且不需要插件调用者
+func TestHostCapabilityRouting(test *testing.T) {
+	hub := New()
+	addPeer(test, hub, "low", 10, "render.image.text", nil)
+	addPeer(test, hub, "high", 1, "render.image.text", nil)
+	request := &capabilitytype.Request{Name: "render.image.text", Format: "application/json", Payload: []byte(`{"text":"help"}`)}
+
+	result, err := hub.CallHost(context.Background(), request)
+	if err != nil || string(result.GetPayload()) != "high" {
+		test.Fatalf("宿主未选择高优先级提供者：%v %v", result, err)
+	}
+
+	hub.SetActive("high", false)
+	if _, err := hub.CallHost(context.Background(), request); status.Code(err) != codes.FailedPrecondition {
+		test.Fatalf("胜者停用后不应改投低优先级提供者：%v", err)
+	}
+}

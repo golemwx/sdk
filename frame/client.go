@@ -365,7 +365,7 @@ func eventConversation(event *eventtype.Event) string {
 	}
 }
 
-// Command 执行已路由的唯一命令，返回帮助文本
+// Command 执行已路由的唯一命令，返回帮助或参数提示
 func (client *Client) Command(ctx context.Context, invocation *commandtype.Invocation) (text string, err error) {
 	err = client.call(ctx, func(ctx context.Context) error {
 		response, err := client.business.Command(ctx, &pluginrpc.CommandRequest{Invocation: invocation})

@@ -116,6 +116,16 @@ func (hub *Hub) Remove(id string) {
 
 // Call 选择固定胜者并在锁外执行，失败不自动重试其他提供者
 func (hub *Hub) Call(ctx context.Context, caller string, request *capabilitytype.Request) (*capabilitytype.Result, error) {
+	return hub.call(ctx, caller, request, true)
+}
+
+// CallHost 由 Frame 自身调用全局能力，不伪造插件调用者身份
+func (hub *Hub) CallHost(ctx context.Context, request *capabilitytype.Request) (*capabilitytype.Result, error) {
+	return hub.call(ctx, "", request, false)
+}
+
+// call 统一执行插件与宿主的全局能力调用
+func (hub *Hub) call(ctx context.Context, caller string, request *capabilitytype.Request, requireCaller bool) (*capabilitytype.Result, error) {
 	if err := fault.Context(ctx, "capability.call"); err != nil {
 		return nil, err
 	}
@@ -128,16 +138,16 @@ func (hub *Hub) Call(ctx context.Context, caller string, request *capabilitytype
 	hub.mu.Lock()
 	id := hub.providers[request.Name]
 	peer := hub.peers[id]
-	allowed := hub.available(caller)
+	allowed := !requireCaller || hub.available(caller)
 	ready := hub.available(id)
 	hub.mu.Unlock()
-	if !allowed {
+	if requireCaller && !allowed {
 		return nil, status.Error(codes.FailedPrecondition, "调用插件未启用或连接已关闭")
 	}
 	if peer == nil {
 		return nil, status.Error(codes.NotFound, "没有插件提供此全局能力")
 	}
-	if id == caller {
+	if requireCaller && id == caller {
 		return nil, status.Error(codes.InvalidArgument, "不能通过跨插件路由调用自身能力")
 	}
 	if !ready {

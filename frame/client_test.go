@@ -173,7 +173,7 @@ func TestClientLifecycle(test *testing.T) {
 		test.Fatalf("插件锁必须相对 frame 可执行文件，而不是当前终端目录：%v", err)
 	}
 	descriptor, err := client.Describe(ctx)
-	if err != nil || !descriptor.GetHasConfig() || len(descriptor.GetSubscriptions()) != 10 || len(descriptor.GetCommands().GetRoots()) != 4 {
+	if err != nil || !descriptor.GetHasConfig() || len(descriptor.GetSubscriptions()) != 10 || len(descriptor.GetCommands().GetRoots()) != 5 {
 		test.Fatalf("公开描述不完整：%v %v", descriptor, err)
 	}
 	if err := client.Initialize(ctx); err != nil {
@@ -384,6 +384,15 @@ func TestFrameworkAbilities(test *testing.T) {
 		test.Fatal(err)
 	}
 	expectMessages(test, recorder, "result=high/hello:low")
+	if notice, err := clients[1].Command(ctx, &commandtype.Invocation{Raw: "/call"}); err != nil ||
+		!strings.Contains(notice, "缺少参数 <text>") || !strings.Contains(notice, "用法: /call <text>") {
+		test.Fatalf("外部插件缺少参数时应返回 SDK 帮助：%q, %v", notice, err)
+	}
+	if notice, err := clients[1].Command(ctx, &commandtype.Invocation{Raw: "/example call"}); err != nil ||
+		!strings.Contains(notice, "缺少参数 <text>") || !strings.Contains(notice, "用法: /example call <text>") ||
+		!strings.Contains(notice, "调用载荷文本") {
+		test.Fatalf("嵌套外部命令缺少参数时应返回 SDK 帮助：%q, %v", notice, err)
+	}
 	if _, err := clients[0].Command(ctx, &commandtype.Invocation{Raw: "/lease room@chatroom 1s"}); err != nil {
 		test.Fatal(err)
 	}

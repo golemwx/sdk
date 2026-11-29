@@ -9,6 +9,7 @@ import (
 
 	"github.com/golemwx/sdk/internal/fault"
 	"github.com/golemwx/sdk/internal/framework"
+	capabilitytype "github.com/golemwx/sdk/types/capability"
 	cdntype "github.com/golemwx/sdk/types/cdn"
 	messagetype "github.com/golemwx/sdk/types/message"
 	plugintype "github.com/golemwx/sdk/types/plugin"
@@ -166,6 +167,45 @@ func TestCanceledControlPreservesRouting(test *testing.T) {
 				test.Fatal("未发送 RPC 的调用不能关闭路由或撤销租约")
 			}
 		})
+	}
+}
+
+// TestHostCallsSharedCapability 验证宿主通过 Services 使用插件共享能力索引
+func TestHostCallsSharedCapability(test *testing.T) {
+	services, err := NewServices()
+	if err != nil {
+		test.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	descriptor := &plugintype.Descriptor{
+		Metadata:     &plugintype.Metadata{ID: "render"},
+		Capabilities: []*capabilitytype.Spec{{Name: "render.image.text"}},
+	}
+	peer := &framework.Peer{
+		Descriptor: descriptor,
+		Context:    ctx,
+		Call: func(_ context.Context, request *capabilitytype.Request) (*capabilitytype.Result, error) {
+			if request.GetName() != "render.image.text" || request.GetFormat() != "application/json" {
+				test.Fatalf("能力请求 = %+v", request)
+			}
+			return &capabilitytype.Result{Format: "image/png", Payload: []byte("png")}, nil
+		},
+	}
+	if err := services.hub.Register(peer); err != nil {
+		test.Fatal(err)
+	}
+	test.Cleanup(func() { services.hub.Remove(descriptor.GetMetadata().GetID()) })
+	services.hub.SetActive(descriptor.GetMetadata().GetID(), true)
+
+	result, err := services.CallCapability(context.Background(), &capabilitytype.Request{
+		Name: "render.image.text", Format: "application/json", Payload: []byte(`{"text":"help"}`),
+	})
+	if err != nil || result.GetFormat() != "image/png" || string(result.GetPayload()) != "png" {
+		test.Fatalf("CallCapability() = %+v, %v", result, err)
+	}
+	if _, err := (*Services)(nil).CallCapability(context.Background(), &capabilitytype.Request{}); status.Code(err) != codes.FailedPrecondition {
+		test.Fatalf("未构造 Services 的宿主调用错误 = %v, want FailedPrecondition", err)
 	}
 }
 
