@@ -598,7 +598,7 @@ func (*Message_Transfer) isMessage_Data() {}
 
 func (*Message_GroupCollection) isMessage_Data() {}
 
-// 微信聊天系统提示
+// 接收到的微信聊天系统提示，不可发送
 type System struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Data:
@@ -841,11 +841,11 @@ type Media struct {
 	Size           int64                  `protobuf:"varint,4,opt,name=size,proto3" json:"size,omitempty"`                                           // 文件大小，单位字节
 	Format         string                 `protobuf:"bytes,5,opt,name=format,proto3" json:"format,omitempty"`                                        // 文件格式
 	FileType       int32                  `protobuf:"varint,6,opt,name=file_type,json=fileType,proto3" json:"file_type,omitempty"`                   // CDN 文件类型
-	Head256Md5     string                 `protobuf:"bytes,7,opt,name=head256_md5,json=head256Md5,proto3" json:"head256_md5,omitempty"`              // 文件头部最多 256 字节的 MD5
+	Head256MD5     string                 `protobuf:"bytes,7,opt,name=head256_md5,json=head256Md5,proto3" json:"head256_md5,omitempty"`              // 文件头部最多 256 字节的 MD5
 	EncryptVersion int32                  `protobuf:"varint,8,opt,name=encrypt_version,json=encryptVersion,proto3" json:"encrypt_version,omitempty"` // 加密版本
 	Width          int32                  `protobuf:"varint,9,opt,name=width,proto3" json:"width,omitempty"`                                         // 媒体宽度
 	Height         int32                  `protobuf:"varint,10,opt,name=height,proto3" json:"height,omitempty"`                                      // 媒体高度
-	NewMd5         string                 `protobuf:"bytes,11,opt,name=new_md5,json=newMd5,proto3" json:"new_md5,omitempty"`                         // CDN 视频标识 MD5
+	NewMD5         string                 `protobuf:"bytes,11,opt,name=new_md5,json=newMd5,proto3" json:"new_md5,omitempty"`                         // CDN 视频标识 MD5
 	VideoFileID    string                 `protobuf:"bytes,12,opt,name=video_file_id,json=videoFileId,proto3" json:"video_file_id,omitempty"`        // CDN 返回的额外视频标识
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -923,9 +923,9 @@ func (x *Media) GetFileType() int32 {
 	return 0
 }
 
-func (x *Media) GetHead256Md5() string {
+func (x *Media) GetHead256MD5() string {
 	if x != nil {
-		return x.Head256Md5
+		return x.Head256MD5
 	}
 	return ""
 }
@@ -951,9 +951,9 @@ func (x *Media) GetHeight() int32 {
 	return 0
 }
 
-func (x *Media) GetNewMd5() string {
+func (x *Media) GetNewMD5() string {
 	if x != nil {
-		return x.NewMd5
+		return x.NewMD5
 	}
 	return ""
 }
@@ -3445,7 +3445,7 @@ const file_types_message_message_proto_rawDesc = "" +
 	"\x02to\x18\x03 \x01(\tR\x02to\":\n" +
 	"\x04Text\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\tR\acontent\x12\x18\n" +
-	"\areminds\x18\x02 \x03(\tR\areminds\"\xd4\x02\n" +
+	"\areminds\x18\x02 \x03(\tR\areminds\"\xf4\x02\n" +
 	"\x05Media\x12\x17\n" +
 	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12\x17\n" +
 	"\aaes_key\x18\x02 \x01(\tR\x06aesKey\x12\x1b\n" +
@@ -3453,14 +3453,17 @@ const file_types_message_message_proto_rawDesc = "" +
 	"\x03MD5R\x03md5\x12\x12\n" +
 	"\x04size\x18\x04 \x01(\x03R\x04size\x12\x16\n" +
 	"\x06format\x18\x05 \x01(\tR\x06format\x12\x1b\n" +
-	"\tfile_type\x18\x06 \x01(\x05R\bfileType\x12\x1f\n" +
-	"\vhead256_md5\x18\a \x01(\tR\n" +
+	"\tfile_type\x18\x06 \x01(\x05R\bfileType\x121\n" +
+	"\vhead256_md5\x18\a \x01(\tB\x10ʵ\x03\f\n" +
+	"\n" +
+	"Head256MD5R\n" +
 	"head256Md5\x12'\n" +
 	"\x0fencrypt_version\x18\b \x01(\x05R\x0eencryptVersion\x12\x14\n" +
 	"\x05width\x18\t \x01(\x05R\x05width\x12\x16\n" +
 	"\x06height\x18\n" +
-	" \x01(\x05R\x06height\x12\x17\n" +
-	"\anew_md5\x18\v \x01(\tR\x06newMd5\x12\"\n" +
+	" \x01(\x05R\x06height\x12%\n" +
+	"\anew_md5\x18\v \x01(\tB\fʵ\x03\b\n" +
+	"\x06NewMD5R\x06newMd5\x12\"\n" +
 	"\rvideo_file_id\x18\f \x01(\tR\vvideoFileId\"\xdd\x02\n" +
 	"\x05Emoji\x12$\n" +
 	"\x05media\x18\x01 \x01(\v2\x0e.message.MediaR\x05media\x12\x12\n" +

@@ -5,6 +5,7 @@ package plugin;
 import "internal/patch/go.proto";
 import "types/capability/capability.proto";
 import "types/command/command.proto";
+import "types/message/message.proto";
 
 option go_package = "github.com/golemwx/sdk/types/plugin;plugintype";
 option (go.lint).all = true;
@@ -31,6 +32,7 @@ message Metadata {
 message Subscription {
   SubscribeMode mode = 1; // 订阅模式
   string topic = 2; // 事件主题
+  optional message.Direction direction = 3; // 消息方向，为空默认为入站消息
 }
 
 // 插件对外描述

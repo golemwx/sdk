@@ -97,11 +97,11 @@ message Media {
   int64 size = 4; // 文件大小，单位字节
   string format = 5; // 文件格式
   int32 file_type = 6; // CDN 文件类型
-  string head256_md5 = 7; // 文件头部最多 256 字节的 MD5
+  string head256_md5 = 7 [(go.field).name = 'Head256MD5']; // 文件头部最多 256 字节的 MD5
   int32 encrypt_version = 8; // 加密版本
   int32 width = 9; // 媒体宽度
   int32 height = 10; // 媒体高度
-  string new_md5 = 11; // CDN 视频标识 MD5
+  string new_md5 = 11 [(go.field).name = 'NewMD5']; // CDN 视频标识 MD5
   string video_file_id = 12; // CDN 返回的额外视频标识
 }
 

@@ -10,6 +10,7 @@ import (
 	_ "github.com/golemwx/sdk/internal/patch"
 	capability "github.com/golemwx/sdk/types/capability"
 	command "github.com/golemwx/sdk/types/command"
+	message "github.com/golemwx/sdk/types/message"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -170,8 +171,9 @@ func (x *Metadata) GetNext() bool {
 // 插件订阅信息
 type Subscription struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Mode          SubscribeMode          `protobuf:"varint,1,opt,name=mode,proto3,enum=plugin.SubscribeMode" json:"mode,omitempty"` // 订阅模式
-	Topic         string                 `protobuf:"bytes,2,opt,name=topic,proto3" json:"topic,omitempty"`                          // 事件主题
+	Mode          SubscribeMode          `protobuf:"varint,1,opt,name=mode,proto3,enum=plugin.SubscribeMode" json:"mode,omitempty"`              // 订阅模式
+	Topic         string                 `protobuf:"bytes,2,opt,name=topic,proto3" json:"topic,omitempty"`                                       // 事件主题
+	Direction     *message.Direction     `protobuf:"varint,3,opt,name=direction,proto3,enum=message.Direction,oneof" json:"direction,omitempty"` // 消息方向，为空默认为入站消息
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -218,6 +220,13 @@ func (x *Subscription) GetTopic() string {
 		return x.Topic
 	}
 	return ""
+}
+
+func (x *Subscription) GetDirection() message.Direction {
+	if x != nil && x.Direction != nil {
+		return *x.Direction
+	}
+	return message.Direction(0)
 }
 
 // 插件对外描述
@@ -317,7 +326,7 @@ var File_types_plugin_plugin_proto protoreflect.FileDescriptor
 
 const file_types_plugin_plugin_proto_rawDesc = "" +
 	"\n" +
-	"\x19types/plugin/plugin.proto\x12\x06plugin\x1a\x17internal/patch/go.proto\x1a!types/capability/capability.proto\x1a\x1btypes/command/command.proto\"\xb2\x01\n" +
+	"\x19types/plugin/plugin.proto\x12\x06plugin\x1a\x17internal/patch/go.proto\x1a!types/capability/capability.proto\x1a\x1btypes/command/command.proto\x1a\x1btypes/message/message.proto\"\xb2\x01\n" +
 	"\bMetadata\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -325,10 +334,13 @@ const file_types_plugin_plugin_proto_rawDesc = "" +
 	"\x06author\x18\x04 \x01(\tR\x06author\x12\x18\n" +
 	"\aversion\x18\x05 \x01(\tR\aversion\x12\x1a\n" +
 	"\bpriority\x18\x06 \x01(\x05R\bpriority\x12\x12\n" +
-	"\x04next\x18\a \x01(\bR\x04next\"O\n" +
+	"\x04next\x18\a \x01(\bR\x04next\"\x94\x01\n" +
 	"\fSubscription\x12)\n" +
 	"\x04mode\x18\x01 \x01(\x0e2\x15.plugin.SubscribeModeR\x04mode\x12\x14\n" +
-	"\x05topic\x18\x02 \x01(\tR\x05topic\"\xd7\x02\n" +
+	"\x05topic\x18\x02 \x01(\tR\x05topic\x125\n" +
+	"\tdirection\x18\x03 \x01(\x0e2\x12.message.DirectionH\x00R\tdirection\x88\x01\x01B\f\n" +
+	"\n" +
+	"_direction\"\xd7\x02\n" +
 	"\n" +
 	"Descriptor\x12,\n" +
 	"\bmetadata\x18\x01 \x01(\v2\x10.plugin.MetadataR\bmetadata\x12:\n" +
@@ -363,20 +375,22 @@ var file_types_plugin_plugin_proto_goTypes = []any{
 	(*Metadata)(nil),        // 1: plugin.Metadata
 	(*Subscription)(nil),    // 2: plugin.Subscription
 	(*Descriptor)(nil),      // 3: plugin.Descriptor
-	(*command.Spec)(nil),    // 4: command.Spec
-	(*capability.Spec)(nil), // 5: capability.Spec
+	(message.Direction)(0),  // 4: message.Direction
+	(*command.Spec)(nil),    // 5: command.Spec
+	(*capability.Spec)(nil), // 6: capability.Spec
 }
 var file_types_plugin_plugin_proto_depIdxs = []int32{
 	0, // 0: plugin.Subscription.mode:type_name -> plugin.SubscribeMode
-	1, // 1: plugin.Descriptor.metadata:type_name -> plugin.Metadata
-	2, // 2: plugin.Descriptor.subscriptions:type_name -> plugin.Subscription
-	4, // 3: plugin.Descriptor.commands:type_name -> command.Spec
-	5, // 4: plugin.Descriptor.capabilities:type_name -> capability.Spec
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	4, // 1: plugin.Subscription.direction:type_name -> message.Direction
+	1, // 2: plugin.Descriptor.metadata:type_name -> plugin.Metadata
+	2, // 3: plugin.Descriptor.subscriptions:type_name -> plugin.Subscription
+	5, // 4: plugin.Descriptor.commands:type_name -> command.Spec
+	6, // 5: plugin.Descriptor.capabilities:type_name -> capability.Spec
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_types_plugin_plugin_proto_init() }
@@ -384,6 +398,7 @@ func file_types_plugin_plugin_proto_init() {
 	if File_types_plugin_plugin_proto != nil {
 		return
 	}
+	file_types_plugin_plugin_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
