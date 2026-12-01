@@ -62,12 +62,15 @@ go build -o hello.exe .
 | `business/message` | 消息发送、撤回的 `Ability`，以及现有消息类型变量 |
 | `business/cdn` | 文件、图片、视频 CDN 流式上传能力 |
 | `business/contact` | 联系人查询、备注、黑名单、删除及管理员查询的 `Ability` |
-| `business/chatroom` | 群成员查询的 `Ability` |
+| `business/chatroom` | 群聊查询与管理的 `Ability` |
+| `business/favorite` | 收藏空间查询、收藏内容同步与管理的 `Ability` |
+| `business/label` | 联系人标签查询与管理的 `Ability` |
 | `session` | `Ability.Acquire`、`Renew`、`Release` 管理当前插件的联系人或整群租约 |
 | `capability` | `Ability.Call` 按全局名称调用其他插件能力，`MaxPayloadBytes` 限制载荷大小 |
 | `types/plugin`、`types/command` | 元数据、订阅、命令描述与调用输入 |
 | `types/event`、`types/system` | 通用 Event oneof 与机器人生命周期载荷 |
 | `types/message`、`types/contact`、`types/chatroom` | 消息、联系人和群组公共数据 |
+| `types/favorite`、`types/label` | 收藏与联系人标签公共数据 |
 | `types/session`、`types/capability` | `Lease` 及能力声明 `Spec`、请求 `Request`、结果 `Result` |
 | `topic` | 带模块前缀的消息、系统、联系人、群主题常量与层级匹配 |
 
@@ -77,7 +80,7 @@ go build -o hello.exe .
 
 消息能力提供 `Send` 和 `Revoke`。引用回复在 `Message.Quote` 中直接填写被引用的 Message，发送时只需原消息 ID，正文仍使用 Text、Emoji、Image 或 Video。拍一拍使用 Message.data 的 Pat 分支，通过同一个 Send 发送并返回 Receipt，目标会话填写 Receiver，被拍用户填写 Pat.To。服务端消息 ID 统一使用 uint64。具体用法见 [SDK 使用指南](docs/SDK使用指南.md)。
 
-frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的消息、联系人、群业务接口，再把同一个服务集传给所有插件的 `Open`。一个对象可以实现多个业务接口；服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
+frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的消息、联系人、群、收藏和标签业务接口，再把同一个服务集传给所有插件的 `Open`。一个对象可以实现多个业务接口；服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
 
 租约以联系人 username 为目标，群租约覆盖整个群，不按发言成员拆分。插件必须显式续期，不能续期或释放其他插件的租约。`Client.Consume` 从消息、撤回、拍一拍或群载荷提取实际会话，在 RPC 前过滤其他租约持有者；系统和联系人事件没有聊天会话，正常消费。frame 路由也可查询 `Services.SessionHolder`，观察者与命令不受影响。自然到期先移除租约，再尽力调用原插件的 `OnLeaseExpired`，失败记录日志且不重试；主动释放、禁用、卸载、重载和断连清理不发送到期通知。
 
@@ -85,7 +88,7 @@ frame 启动时调用一次 `NewServices(implementations ...any) (*Services, err
 
 跨进程错误使用 gRPC `codes`、`status`，通过 `status.Code(err)` 判断，包括取消与超时。调用预算由调用方 context 决定；内部能力转发有 30 秒兜底，到期通知有 10 秒兜底。插件日志汇入 frame 已配置的 `slog`。
 
-插件工作目录固定为 frame 可执行文件所在目录，实例锁位于旁边的隐藏 `.run/plugin-<ID>.lock`。frame 主进程通过 `frame.AcquireInstanceLock() (io.Closer, error)` 获取 `.run/frame.lock`，只在启动时获取一次，不能在每次 `Open` 时获取。SDK 不提供业务启动参数、附加环境变量或自定义目录等进程选项。
+插件子进程工作目录继承 frame 的启动工作目录，实例锁位于该目录下的隐藏 `.run/plugin-<ID>.lock`。frame 主进程通过 `frame.AcquireInstanceLock() (io.Closer, error)` 获取同目录下的 `.run/frame.lock`，只在启动时获取一次，不能在每次 `Open` 时获取。SDK 不提供业务启动参数、附加环境变量或自定义目录等进程选项。
 
 SDK 已提供单插件连接和跨连接共享服务。普通消息队列、完整插件管理器、目录扫描、全局消息与命令路由仍需在 frame 仓库实现，配置文件组织、监听和应用状态展示也由接入方负责。配置应用失败不会自动回滚。独立消费模块的接入方式可参考 [插件测试夹具](frame/testdata/plugin/main.go)。
 

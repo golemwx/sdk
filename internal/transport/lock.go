@@ -20,19 +20,19 @@ func AcquireLock(id string) (*InstanceLock, error) {
 	return acquireLock(directory, "plugin-"+id+".lock")
 }
 
-// AcquireFrameLock 在 frame 可执行文件旁取得整个部署的 frame 实例锁
+// AcquireFrameLock 在 frame 工作目录的 .run 下取得 frame 实例锁
 func AcquireFrameLock() (*InstanceLock, error) {
-	executable, err := os.Executable()
+	directory, err := filepath.Abs(".run")
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("解析运行目录：%w", err)
 	}
-	return acquireLock(filepath.Join(filepath.Dir(executable), ".run"), "frame.lock")
+	return acquireLock(directory, "frame.lock")
 }
 
 // acquireLock 统一创建隐藏运行目录并持有文件排他锁
 func acquireLock(directory, filename string) (*InstanceLock, error) {
 	if err := os.MkdirAll(directory, 0o700); err != nil {
-		return nil, fmt.Errorf("创建插件锁目录：%w", err)
+		return nil, fmt.Errorf("创建运行目录：%w", err)
 	}
 	if err := hideDirectory(directory); err != nil {
 		return nil, fmt.Errorf("设置隐藏运行目录：%w", err)

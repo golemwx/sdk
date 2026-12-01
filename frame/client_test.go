@@ -141,7 +141,16 @@ func expectEventReports(ctx context.Context, test *testing.T, recorder *messageR
 // TestClientLifecycle 通过真实子进程验证公开 API、双向 RPC 和命令配置重载
 func TestClientLifecycle(test *testing.T) {
 	binary, directory := buildExternalPlugin(test)
-	test.Chdir(test.TempDir())
+	workingDirectory := test.TempDir()
+	test.Chdir(workingDirectory)
+	binaryData, err := os.ReadFile(binary)
+	if err != nil {
+		test.Fatal(err)
+	}
+	relativeBinary := filepath.Base(binary)
+	if err := os.WriteFile(filepath.Join(workingDirectory, relativeBinary), binaryData, 0o700); err != nil {
+		test.Fatal(err)
+	}
 	recorder := &messageRecorder{values: make(chan string, 32), events: make(chan string, 2)}
 	saved, applied := make(chan []byte, 1), make(chan error, 1)
 	var failPause atomic.Bool
@@ -160,17 +169,13 @@ func TestClientLifecycle(test *testing.T) {
 		AfterApply: func(err error) { applied <- err }}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	client, err := frame.Open(ctx, binary, services, callbacks)
+	client, err := frame.Open(ctx, relativeBinary, services, callbacks)
 	if err != nil {
 		test.Fatal(err)
 	}
 	defer func() { _ = client.Close() }()
-	executable, err := os.Executable()
-	if err != nil {
-		test.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(filepath.Dir(executable), ".run", "plugin-external-fixture.lock")); err != nil {
-		test.Fatalf("插件锁必须相对 frame 可执行文件，而不是当前终端目录：%v", err)
+	if _, err := os.Stat(filepath.Join(workingDirectory, ".run", "plugin-external-fixture.lock")); err != nil {
+		test.Fatalf("插件锁必须位于 frame 工作目录：%v", err)
 	}
 	descriptor, err := client.Describe(ctx)
 	if err != nil || !descriptor.GetHasConfig() || len(descriptor.GetSubscriptions()) != 10 || len(descriptor.GetCommands().GetRoots()) != 5 {

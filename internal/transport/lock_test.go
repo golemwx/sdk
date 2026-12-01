@@ -33,19 +33,16 @@ func TestInstanceLock(test *testing.T) {
 	defer func() { _ = next.Close() }()
 }
 
-// TestFrameLock 验证 frame 锁相对可执行文件，与当前工作目录无关
+// TestFrameLock 验证 frame 锁位于当前工作目录并保持互斥
 func TestFrameLock(test *testing.T) {
-	test.Chdir(test.TempDir())
+	directory := test.TempDir()
+	test.Chdir(directory)
 	lock, err := AcquireFrameLock()
 	if err != nil {
 		test.Fatal(err)
 	}
 	defer func() { _ = lock.Close() }()
-	executable, err := os.Executable()
-	if err != nil {
-		test.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(filepath.Dir(executable), ".run", "frame.lock")); err != nil {
+	if _, err := os.Stat(filepath.Join(directory, ".run", "frame.lock")); err != nil {
 		test.Fatal(err)
 	}
 	other, err := AcquireFrameLock()

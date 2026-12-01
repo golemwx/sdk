@@ -65,16 +65,15 @@ func Open(ctx context.Context, path string, services *Services, callbacks Callba
 	if path == "" || services == nil || services.hub == nil {
 		return nil, status.Error(codes.InvalidArgument, "插件路径和共享服务集合不能为空")
 	}
-	executable, err := os.Executable()
+	workingDirectory, err := os.Getwd()
 	if err != nil {
-		return nil, fmt.Errorf("获取 frame 可执行文件位置：%w", err)
+		return nil, fmt.Errorf("获取 frame 工作目录：%w", err)
 	}
-	frameDirectory := filepath.Dir(executable)
 	if !filepath.IsAbs(path) {
-		path = filepath.Join(frameDirectory, path)
+		path = filepath.Join(workingDirectory, path)
 	}
 	command := exec.Command(path)
-	command.Dir = frameDirectory
+	command.Dir = workingDirectory
 	process := goplugin.NewClient(&goplugin.ClientConfig{
 		HandshakeConfig: transport.Handshake(), Plugins: transport.PluginSet(nil), Cmd: command,
 		AllowedProtocols: []goplugin.Protocol{goplugin.ProtocolGRPC}, AutoMTLS: true,
