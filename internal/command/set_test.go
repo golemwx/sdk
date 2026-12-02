@@ -36,6 +36,28 @@ type echoCommand struct {
 	Text string `arg:"" help:"文本"` // 文本
 }
 
+// validationRoot 声明根、父和叶子三层参数，以及不应校验的兄弟命令
+type validationRoot struct {
+	Global int `default:"1" validate:"min=1"` // 根命令参数
+	Parent struct {
+		Limit int               `default:"1" validate:"min=1"` // 父命令参数
+		Child validationCommand `cmd:""`                       // 选中的叶子命令
+		Other validationCommand `cmd:""`                       // 未选中的同级命令
+	} `cmd:""` // 父命令
+	Other validationCommand `cmd:""` // 未选中的根级命令
+}
+
+// validationCommand 保存需要标签校验的叶子参数
+type validationCommand struct {
+	Text string `arg:"" validate:"min=3"` // 至少三个字符的文本
+}
+
+// Run 记录标签校验通过后实际执行的命令
+func (command *validationCommand) Run(sink *commandSink) error {
+	sink.results <- command.Text
+	return nil
+}
+
 // businessFailureCommand 声明用于确认业务错误仍按错误返回的命令
 type businessFailureCommand struct{}
 
@@ -141,6 +163,58 @@ func TestSetExecutionErrorRemainsError(test *testing.T) {
 	text, err := set.Run(test.Context(), &commandtype.Invocation{Raw: "/fail"}, &struct{}{})
 	if text != "" || status.Code(err) != codes.InvalidArgument || !strings.Contains(err.Error(), "业务参数被拒绝") {
 		test.Fatalf("命令业务错误被误分类：%q, %v", text, err)
+	}
+}
+
+// TestSetSelectedPathValidation 验证三层普通参数均校验，未选兄弟不参与校验
+func TestSetSelectedPathValidation(test *testing.T) {
+	cases := []struct {
+		name  string // 参数所在层级
+		raw   string // 完整调用
+		field string // 预期校验失败字段
+	}{
+		{name: "根参数", raw: "/parent child value --global=0", field: "Global"},
+		{name: "父参数", raw: "/parent child value --limit=0", field: "Limit"},
+		{name: "叶子参数", raw: "/parent child no", field: "Text"},
+		{name: "未选兄弟不阻止执行", raw: "/parent child value"},
+	}
+	declarations := []struct {
+		name  string // 命令声明形式
+		value any    // 待解析的结构体
+	}{
+		{name: "直接声明", value: &validationRoot{}},
+		{name: "嵌入声明", value: &struct {
+			Commands *validationRoot `kong:"embed"` // 使用 Kong 嵌入标记展开命令
+		}{}},
+	}
+	for _, declaration := range declarations {
+		test.Run(declaration.name, func(test *testing.T) {
+			set, err := NewSet(declaration.value)
+			if err != nil {
+				test.Fatal(err)
+			}
+			for _, item := range cases {
+				test.Run(item.name, func(test *testing.T) {
+					sink := &commandSink{results: make(chan string, 1)}
+					notice, err := set.Run(test.Context(), &commandtype.Invocation{Raw: item.raw}, sink)
+					if err != nil {
+						test.Fatal(err)
+					}
+					if item.field != "" {
+						if !strings.Contains(notice, item.field) || !strings.Contains(notice, "用法: /parent child <text>") {
+							test.Fatalf("选中路径参数未返回校验提示与叶子帮助：%q", notice)
+						}
+						if len(sink.results) != 0 {
+							test.Fatal("参数无效时不应执行业务")
+						}
+						return
+					}
+					if notice != "" || len(sink.results) != 1 || <-sink.results != "value" {
+						test.Fatalf("未选中兄弟的空参数不应阻止执行：%q", notice)
+					}
+				})
+			}
+		})
 	}
 }
 

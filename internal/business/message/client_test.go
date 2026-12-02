@@ -91,13 +91,18 @@ func TestRevokeResponse(test *testing.T) {
 
 // messageImplementation 提供公开接口的边界测试实现
 type messageImplementation struct {
-	sent      *messagetype.Message // 实际收到的发送消息
-	revokedID uint64               // 实际收到的撤回目标
+	sent            *messagetype.Message // 实际收到的发送消息
+	sendError       error                // 下游发送结果
+	revokedReceiver string               // 实际收到的撤回会话
+	revokedID       uint64               // 实际收到的撤回目标
 }
 
 // Send 原样返回由公共类型定义的发送回执
 func (implementation *messageImplementation) Send(ctx context.Context, message *messagetype.Message) (*messagetype.Receipt, error) {
 	implementation.sent = message
+	if implementation.sendError != nil {
+		return nil, implementation.sendError
+	}
 	if message.GetPat().GetTo() == "missing" {
 		return nil, status.Error(codes.NotFound, "用户不存在")
 	}
@@ -106,20 +111,23 @@ func (implementation *messageImplementation) Send(ctx context.Context, message *
 
 // Revoke 返回可跨进程保留分类的业务错误
 func (implementation *messageImplementation) Revoke(ctx context.Context, receiver string, id uint64) error {
+	implementation.revokedReceiver = receiver
 	implementation.revokedID = id
 	return status.Error(codes.NotFound, "消息不存在")
 }
 
-// TestMessageServiceBoundary 验证输入检查、公共回执及 frame 业务错误的传递
+// TestMessageServiceBoundary 验证结构检查、业务参数透传和下游错误分类
 func TestMessageServiceBoundary(test *testing.T) {
-	client := connectMessageService(test, func(target *grpc.Server) { Register(target, &messageImplementation{}) })
+	implementation := &messageImplementation{}
+	client := connectMessageService(test, func(target *grpc.Server) { Register(target, implementation) })
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if _, err := client.Send(ctx, nil); err == nil {
-		test.Fatal("空消息必须被拒绝")
+	if _, err := client.Send(ctx, nil); status.Code(err) != codes.InvalidArgument || implementation.sent != nil {
+		test.Fatalf("空消息结构必须在边界拒绝：%v", err)
 	}
-	if err := client.Revoke(ctx, "", 42); err == nil {
-		test.Fatal("空接收者必须被拒绝")
+	if err := client.Revoke(ctx, "", 0); status.Code(err) != codes.NotFound ||
+		implementation.revokedReceiver != "" || implementation.revokedID != 0 {
+		test.Fatalf("撤回业务参数应交给下游，保留原值和错误：%v", err)
 	}
 	receipt, err := client.Send(ctx, &messagetype.Message{Receiver: &contacttype.Contact{Username: "receiver"}, Content: "测试"})
 	if err != nil || receipt.GetID() != 18446744073709551615 || receipt.GetReceiver() != "receiver" {
@@ -153,6 +161,7 @@ func TestQuotedMessagesRPC(test *testing.T) {
 			Data: &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "reply-image"}}}}},
 		{"视频引用图片", &messagetype.Message{Type: &messageability.TypeVideo, Quote: quoted,
 			Data: &messagetype.Message_Video{Video: &messagetype.Video{Media: &messagetype.Media{FileID: "reply-video"}, Duration: 1.5}}}},
+		{"空引用目标透传", &messagetype.Message{Quote: &messagetype.Message{}}},
 	}
 	for _, item := range cases {
 		test.Run(item.name, func(test *testing.T) {
@@ -170,8 +179,11 @@ func TestQuotedMessagesRPC(test *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(test.Context(), 5*time.Second)
 	defer cancel()
-	if _, err := client.Send(ctx, &messagetype.Message{Quote: &messagetype.Message{}}); status.Code(err) != codes.InvalidArgument {
-		test.Fatalf("空引用目标必须被拒绝：%v", err)
+	implementation.sendError = status.Error(codes.InvalidArgument, "引用目标不存在")
+	message := &messagetype.Message{Quote: &messagetype.Message{}}
+	if _, err := client.Send(ctx, message); status.Code(err) != codes.InvalidArgument ||
+		status.Convert(err).Message() != "引用目标不存在" || !proto.Equal(implementation.sent, message) {
+		test.Fatalf("引用校验应由下游完成并返回原始分类：%v", err)
 	}
 	if err := client.Revoke(ctx, "receiver", 18446744073709551615); status.Code(err) != codes.NotFound || implementation.revokedID != 18446744073709551615 {
 		test.Fatalf("撤回消息 ID 或错误分类丢失：%d %v", implementation.revokedID, err)
@@ -188,19 +200,23 @@ func TestPatMessageRPC(test *testing.T) {
 		username string     // 被拍用户
 		code     codes.Code // 预期错误分类
 		emptyPat bool       // 是否省略拍一拍结构
+		err      error      // 下游发送错误
 	}{
-		{"单聊", "alice", "alice", codes.OK, false},
-		{"群聊", "room@chatroom", "alice", codes.OK, false},
-		{"会话缺失", "", "alice", codes.InvalidArgument, false},
-		{"被拍用户缺失", "room@chatroom", "", codes.InvalidArgument, false},
-		{"拍一拍载荷缺失", "room@chatroom", "", codes.InvalidArgument, true},
-		{"业务错误", "room@chatroom", "missing", codes.NotFound, false},
+		{name: "单聊", receiver: "alice", username: "alice", code: codes.OK},
+		{name: "群聊", receiver: "room@chatroom", username: "alice", code: codes.OK},
+		{name: "会话缺失透传", username: "alice", code: codes.OK},
+		{name: "被拍用户缺失透传", receiver: "room@chatroom", code: codes.OK},
+		{name: "拍一拍载荷缺失透传", receiver: "room@chatroom", code: codes.OK, emptyPat: true},
+		{name: "业务错误", receiver: "room@chatroom", username: "missing", code: codes.NotFound},
+		{name: "下游拒绝无效参数", code: codes.InvalidArgument, emptyPat: true,
+			err: status.Error(codes.InvalidArgument, "拍一拍参数无效")},
 	}
 	for _, item := range cases {
 		test.Run(item.name, func(test *testing.T) {
 			ctx, cancel := context.WithTimeout(test.Context(), 5*time.Second)
 			defer cancel()
 			implementation.sent = nil
+			implementation.sendError = item.err
 			message := &messagetype.Message{
 				Receiver: &contacttype.Contact{Username: item.receiver},
 				Data:     &messagetype.Message_Pat{Pat: &messagetype.Pat{To: item.username}},
@@ -212,11 +228,8 @@ func TestPatMessageRPC(test *testing.T) {
 			if status.Code(err) != item.code {
 				test.Fatalf("拍一拍错误分类丢失：%v", err)
 			}
-			if item.code == codes.InvalidArgument {
-				if implementation.sent != nil {
-					test.Fatal("无效参数不应进入业务实现")
-				}
-				return
+			if item.err != nil && status.Convert(err).Message() != status.Convert(item.err).Message() {
+				test.Fatalf("下游业务错误说明丢失：%v", err)
 			}
 			if !proto.Equal(implementation.sent, message) {
 				test.Fatalf("拍一拍消息载荷丢失：%v", implementation.sent)

@@ -45,9 +45,6 @@ func (client *Client) BatchGetItems(ctx context.Context, ids []int32) (*favorite
 	if err := fault.Context(ctx, "favorite.batch_get_items"); err != nil {
 		return nil, err
 	}
-	if err := validateIDs(ids); err != nil {
-		return nil, err
-	}
 	response, err := client.remote.BatchGetItems(ctx, &favoriterpc.BatchGetItemsRequest{Ids: ids})
 	if err != nil {
 		return nil, err
@@ -61,9 +58,6 @@ func (client *Client) BatchGetItems(ctx context.Context, ids []int32) (*favorite
 // BatchDelete 批量删除收藏并返回逐项结果
 func (client *Client) BatchDelete(ctx context.Context, ids []int32) (*favoritetype.BatchDeleteResult, error) {
 	if err := fault.Context(ctx, "favorite.batch_delete"); err != nil {
-		return nil, err
-	}
-	if err := validateIDs(ids); err != nil {
 		return nil, err
 	}
 	response, err := client.remote.BatchDelete(ctx, &favoriterpc.BatchDeleteRequest{Ids: ids})
@@ -94,9 +88,6 @@ func (client *Client) Sync(ctx context.Context, key []byte) (*favoritetype.SyncR
 // Share 分享收藏并返回分享链接
 func (client *Client) Share(ctx context.Context, receiver string, ids []uint32, scene uint32) (*favoritetype.ShareResult, error) {
 	if err := fault.Context(ctx, "favorite.share"); err != nil {
-		return nil, err
-	}
-	if err := validateShare(receiver, ids); err != nil {
 		return nil, err
 	}
 	response, err := client.remote.Share(ctx, &favoriterpc.ShareRequest{Receiver: receiver, Ids: ids, Scene: scene})

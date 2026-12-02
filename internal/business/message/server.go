@@ -23,7 +23,7 @@ func Register(target *grpc.Server, implementation messageability.Ability) {
 	}
 }
 
-// Send 验证必要输入并调用业务实现
+// Send 检查消息结构是否存在，业务参数交给下游实现
 func (server *server) Send(ctx context.Context, request *messagerpc.SendRequest) (*messagerpc.SendResponse, error) {
 	if request.GetMessage() == nil {
 		return nil, status.Error(codes.InvalidArgument, "消息不能为空")
@@ -32,10 +32,7 @@ func (server *server) Send(ctx context.Context, request *messagerpc.SendRequest)
 	return &messagerpc.SendResponse{Receipt: receipt}, err
 }
 
-// Revoke 验证目标并调用业务实现
+// Revoke 透传撤回目标，由下游实现校验业务参数
 func (server *server) Revoke(ctx context.Context, request *messagerpc.RevokeRequest) (*messagerpc.RevokeResponse, error) {
-	if request.GetReceiver() == "" || request.GetID() == 0 {
-		return nil, status.Error(codes.InvalidArgument, "接收者和消息 ID 不能为空")
-	}
-	return &messagerpc.RevokeResponse{}, server.implementation.Revoke(ctx, request.Receiver, request.ID)
+	return &messagerpc.RevokeResponse{}, server.implementation.Revoke(ctx, request.GetReceiver(), request.GetID())
 }

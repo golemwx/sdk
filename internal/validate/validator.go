@@ -24,8 +24,8 @@ func init() {
 	_ = zhTranslations.RegisterDefaultTranslations(v, t)
 }
 
-// Validate 校验结构体
-func Validate(data any) error {
+// Validate 校验结构体，可排除由调用方另行处理的字段
+func Validate(data any, excludedFields ...string) error {
 	if data == nil || v == nil || t == nil {
 		return nil
 	}
@@ -39,12 +39,12 @@ func Validate(data any) error {
 	if value.Kind() != reflect.Struct {
 		return nil
 	}
-	return validateStruct(data)
+	return validateStruct(data, excludedFields...)
 }
 
 // validateStruct 校验结构体，ValidationErrors 翻译为中文
-func validateStruct(data any) error {
-	err := v.Struct(data)
+func validateStruct(data any, excludedFields ...string) error {
+	err := v.StructExcept(data, excludedFields...)
 	if err == nil {
 		return nil
 	}

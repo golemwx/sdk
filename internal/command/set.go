@@ -26,6 +26,7 @@ type Set struct {
 	schema *commandtype.Spec // 公共命令描述
 }
 
+// customHelpTemplate 统一生成聊天命令的参数用法与子命令树
 const customHelpTemplate = `  {{ .Model.Name }} - {{ .Model.Help }}
 
 📟 用法: /{{ .Model.FullPath }}{{ if .Commands }} <command>{{ end }}{{ formatArgs .Args }}{{ if .Flags }} [flags]{{ end }}
@@ -72,6 +73,7 @@ const customHelpTemplate = `  {{ .Model.Name }} - {{ .Model.Help }}
 {{- end -}}
 {{- end -}}`
 
+// formatPositional 按必填性生成位置参数的帮助占位文本
 func formatPositional(args []*kong.Positional) string {
 	var b strings.Builder
 	for _, a := range args {
@@ -90,7 +92,7 @@ func formatPositional(args []*kong.Positional) string {
 	return b.String()
 }
 
-// 辅助函数：递归计算整棵命令树左侧的最大字符宽度
+// calcMaxTreeWidth 计算可见命令及其选项的最大字符宽度
 func calcMaxTreeWidth(nodes []*kong.Node, prefix string) int {
 	maxW := 0
 	var visible []*kong.Node
@@ -138,6 +140,7 @@ func calcMaxTreeWidth(nodes []*kong.Node, prefix string) int {
 	return maxW
 }
 
+// CustomHelpPrinter 将当前命令的帮助写入 Kong 配置的输出目标
 func CustomHelpPrinter(options kong.HelpOptions, ctx *kong.Context) error {
 	funcMap := template.FuncMap{
 		"sub": func(a, b int) int { return a - b },
@@ -374,12 +377,51 @@ func (set *Set) Run(ctx context.Context, invocation *commandtype.Invocation, ins
 	if selected == nil {
 		return "", status.Error(codes.NotFound, "命令不存在")
 	}
-	if err := validate.Validate(selected.Target.Interface()); err != nil {
-		return set.argumentNotice(trace, err)
+	for node := selected; node != nil; node = node.Parent {
+		if err := validate.Validate(node.Target.Interface(), commandFields(node.Target, node.Children)...); err != nil {
+			return set.argumentNotice(trace, err)
+		}
 	}
 	call.BindTo(ctx, (*context.Context)(nil))
 	call.Bind(append([]any{instance, invocation}, bindings...)...)
 	return "", call.Run()
+}
+
+// commandFields 找出当前节点的子命令字段，避免递归校验未选中的命令
+func commandFields(value reflect.Value, children []*kong.Node) []string {
+	value = reflect.Indirect(value)
+	if value.Kind() != reflect.Struct {
+		return nil
+	}
+
+	fields := []string{}
+	for index := range value.NumField() {
+		field := value.Field(index)
+		declaration := value.Type().Field(index)
+		if !field.CanInterface() {
+			continue
+		}
+
+		matched := false
+		for _, child := range children {
+			if reflect.Indirect(field) == child.Target {
+				fields = append(fields, declaration.Name)
+				matched = true
+				break
+			}
+		}
+		if matched {
+			continue
+		}
+
+		_, embedded := declaration.Tag.Lookup("embed")
+		if declaration.Anonymous || embedded || strings.Contains(","+declaration.Tag.Get("kong")+",", ",embed,") {
+			for _, nested := range commandFields(field, children) {
+				fields = append(fields, declaration.Name+"."+nested)
+			}
+		}
+	}
+	return fields
 }
 
 // argumentNotice 将 Kong 参数错误转成统一模板的提示，不把用户输入错误伪装成插件执行失败

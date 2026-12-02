@@ -2,7 +2,6 @@ package favorite
 
 import (
 	"context"
-	"strings"
 
 	favoriteability "github.com/golemwx/sdk/business/favorite"
 	favoriterpc "github.com/golemwx/sdk/internal/rpc/favorite"
@@ -39,11 +38,8 @@ func (server *server) GetInfo(ctx context.Context, request *favoriterpc.GetInfoR
 	return &favoriterpc.GetInfoResponse{Info: info}, nil
 }
 
-// BatchGetItems 校验收藏标识后批量获取内容
+// BatchGetItems 透传收藏标识并批量获取内容
 func (server *server) BatchGetItems(ctx context.Context, request *favoriterpc.BatchGetItemsRequest) (*favoriterpc.BatchGetItemsResponse, error) {
-	if err := validateIDs(request.GetIds()); err != nil {
-		return nil, err
-	}
 	result, err := server.implementation.BatchGetItems(ctx, request.GetIds())
 	if err != nil {
 		return nil, err
@@ -54,11 +50,8 @@ func (server *server) BatchGetItems(ctx context.Context, request *favoriterpc.Ba
 	return &favoriterpc.BatchGetItemsResponse{Result: result}, nil
 }
 
-// BatchDelete 校验收藏标识后批量删除
+// BatchDelete 透传收藏标识并批量删除
 func (server *server) BatchDelete(ctx context.Context, request *favoriterpc.BatchDeleteRequest) (*favoriterpc.BatchDeleteResponse, error) {
-	if err := validateIDs(request.GetIds()); err != nil {
-		return nil, err
-	}
 	result, err := server.implementation.BatchDelete(ctx, request.GetIds())
 	if err != nil {
 		return nil, err
@@ -81,11 +74,8 @@ func (server *server) Sync(ctx context.Context, request *favoriterpc.SyncRequest
 	return &favoriterpc.SyncResponse{Result: result}, nil
 }
 
-// Share 校验接收者及收藏标识后发起分享
+// Share 透传收藏分享参数并发起分享
 func (server *server) Share(ctx context.Context, request *favoriterpc.ShareRequest) (*favoriterpc.ShareResponse, error) {
-	if err := validateShare(request.GetReceiver(), request.GetIds()); err != nil {
-		return nil, err
-	}
 	result, err := server.implementation.Share(ctx, request.GetReceiver(), request.GetIds(), request.GetScene())
 	if err != nil {
 		return nil, err
@@ -96,7 +86,7 @@ func (server *server) Share(ctx context.Context, request *favoriterpc.ShareReque
 	return &favoriterpc.ShareResponse{Result: result}, nil
 }
 
-// CheckCDN 校验媒体列表后查询收藏媒体 CDN
+// CheckCDN 透传媒体检查项并查询收藏媒体 CDN
 func (server *server) CheckCDN(ctx context.Context, request *favoriterpc.CheckCDNRequest) (*favoriterpc.CheckCDNResponse, error) {
 	if err := validateCDNItems(request.GetItems()); err != nil {
 		return nil, err
@@ -111,40 +101,8 @@ func (server *server) CheckCDN(ctx context.Context, request *favoriterpc.CheckCD
 	return &favoriterpc.CheckCDNResponse{Result: result}, nil
 }
 
-// validateIDs 检查批量收藏操作的标识
-func validateIDs(ids []int32) error {
-	if len(ids) == 0 {
-		return status.Error(codes.InvalidArgument, "收藏标识不能为空")
-	}
-	for _, id := range ids {
-		if id <= 0 {
-			return status.Error(codes.InvalidArgument, "收藏标识必须为正数")
-		}
-	}
-	return nil
-}
-
-// validateShare 检查收藏分享的接收者和标识
-func validateShare(receiver string, ids []uint32) error {
-	if strings.TrimSpace(receiver) == "" {
-		return status.Error(codes.InvalidArgument, "分享接收者不能为空或空白")
-	}
-	if len(ids) == 0 {
-		return status.Error(codes.InvalidArgument, "收藏标识不能为空")
-	}
-	for _, id := range ids {
-		if id == 0 {
-			return status.Error(codes.InvalidArgument, "收藏标识必须为正数")
-		}
-	}
-	return nil
-}
-
-// validateCDNItems 检查收藏媒体检查项
+// validateCDNItems 只检查媒体项结构是否存在，字段业务值交给下游校验
 func validateCDNItems(items []*favoritetype.CDNItem) error {
-	if len(items) == 0 {
-		return status.Error(codes.InvalidArgument, "收藏媒体检查项不能为空")
-	}
 	for _, item := range items {
 		if item == nil {
 			return status.Error(codes.InvalidArgument, "收藏媒体检查项不能为空")

@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# golem-sdk 工具链与 proto 生成任务
+
+version: "3"
+
+silent: true
+
+vars:
+  # 工具版本统一在这里维护
+  BUF_VERSION: v1.75.0
+  PROTOC_GEN_GO_VERSION: v1.36.12
+  PROTOC_GEN_GO_GRPC_VERSION: v1.6.2
+  PROTOC_GEN_GO_PATCH_VERSION: v0.5.3
+
+tasks:
+  default:
+    desc: 生成 proto 代码
+    cmds:
+      - task: proto
+
+  # 安装 proto 工具链
+  tools:
+    desc: 安装 Buf、protoc-gen-go、gRPC 和 protopatch
+    cmds:
+      - go install github.com/bufbuild/buf/cmd/buf@{{.BUF_VERSION}}
+      - go install google.golang.org/protobuf/cmd/protoc-gen-go@{{.PROTOC_GEN_GO_VERSION}}
+      - go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@{{.PROTOC_GEN_GO_GRPC_VERSION}}
+      - go install github.com/alta/protopatch/cmd/protoc-gen-go-patch@{{.PROTOC_GEN_GO_PATCH_VERSION}}
+
+  # 检查本地工具链版本
+  tools:check:
+    desc: 检查本地工具链版本
+    cmds:
+      - buf --version
+      - protoc-gen-go --version
+      - protoc-gen-go-grpc --version
+      - cmd: protoc-gen-go-patch --version
+        ignore_error: true
+
+  # 打印工具安装目录，bin 子目录需要加入 PATH
+  tools:path:
+    desc: 打印 Go 工具安装目录
+    cmds:
+      - go env GOPATH
+
+  # 格式化 proto 文件
+  proto:format:
+    desc: 格式化 proto 文件
+    cmds:
+      - cmd: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/format-proto.ps1
+        platforms: [windows]
+      - cmd: buf format -w
+        platforms: [linux, darwin]
+
+  # 检查 proto 规范
+  proto:lint:
+    desc: 检查 proto 规范
+    cmds:
+      - buf lint
+
+  # 生成 Go 与 gRPC 代码
+  proto:generate:
+    desc: 生成 Go 与 gRPC proto 代码
+    cmds:
+      - buf generate
+
+  # 生成后整理 Go 模块依赖
+  proto:tidy:
+    desc: 整理生成代码的 Go 依赖
+    env:
+      GOWORK: "off"
+    cmds:
+      - go mod tidy
+
+  # 编译 proto 并整理依赖
+  proto:
+    desc: 编译 proto 并整理 Go 依赖
+    cmds:
+      - task: proto:generate
+      - task: proto:tidy
+
+  # 首次初始化
+  bootstrap:
+    desc: 首次初始化工具链并生成 proto
+    cmds:
+      - task: tools
+      - task: proto
+
+  # 格式化 Go 源码
+  fmt:
+    desc: 格式化 Go 源码
+    env:
+      GOWORK: "off"
+    cmds:
+      - go fmt ./...
+
+  # 运行 Go 测试
+  test:
+    desc: 运行 Go 测试
+    env:
+      GOWORK: "off"
+    cmds:
+      - go test ./...
+
+  # 检查 proto 并运行测试
+  verify:
+    desc: 检查 proto 并运行 Go 测试
+    cmds:
+      - task: proto:lint
+      - task: test

@@ -59,6 +59,12 @@ func Server(options []grpc.ServerOption) *grpc.Server {
 				return err
 			})
 			return response, fault.Status(err)
+		}),
+		grpc.StreamInterceptor(func(implementation any, stream grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
+			err := fault.Protect("rpc.handler", func() error {
+				return handler(implementation, stream)
+			})
+			return fault.Status(err)
 		}))
 	return grpc.NewServer(options...)
 }
