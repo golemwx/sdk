@@ -216,8 +216,15 @@ func TestClientLifecycle(test *testing.T) {
 		{Topic: topic.MessageImage, Data: &eventtype.Event_Message{Message: &messagetype.Message{
 			ID: 18446744073709551615, Type: &messagetype.Type{Code: 3, Topic: topic.MessageImage},
 			Sender: &contacttype.Contact{Username: "room"},
-			Quote: &messagetype.Message{ID: 18446744073709551614, Sender: &contacttype.Contact{Username: "other-room"},
-				Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "被引用的文本"}}},
+			Quote: &messagetype.Message{
+				ID:      18446744073709551614,
+				Type:    &messagetype.Type{Code: 1, Desc: "文本", Topic: topic.MessageText, Direction: messagetype.DirectionMutual},
+				Sender:  &contacttype.Contact{Username: "other-room", Nickname: "其他群"},
+				Member:  &chatroomtype.Member{Chatroom: "other-room", Username: "other-member", DisplayName: "其他成员"},
+				Content: "被引用的文本", Raw: "<msg>被引用的文本</msg>",
+				Timestamp: timestamppb.New(time.Unix(1700000000, 0)),
+				Data:      &messagetype.Message_Text{Text: &messagetype.Text{Content: "被引用的文本"}},
+			},
 			Data: &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "image-id"}}},
 		}}},
 		{Topic: topic.SystemLogin, Data: &eventtype.Event_SystemLogin{SystemLogin: &systemtype.Login{

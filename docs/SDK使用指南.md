@@ -243,12 +243,35 @@ frame 提供的消息能力应支持按公共 `Message` 数据发送消息。示
 
 ### 引用回复与消息 ID
 
-`Message.Quote` 直接使用 `*messagetype.Message`，与正文的 `Data` oneof 独立存在。发送引用回复时填写 `Quote.ID` 即可，无需提供原消息正文、发送者或时间；不引用时保持 Quote 为 nil。引用 ID 是否有效由下游 Core 业务校验，SDK 不在 RPC 层重复判断，返回下游的错误分类与说明。
+`Message.Quote` 直接使用 `*messagetype.Message`，与正文的 `Data` oneof 独立存在。文本引用回复需要在 `Quote` 中填写被引用原消息的完整元数据；图片、视频和表情引用回复仍只使用 `Quote.ID` 作为 Core 对应发送接口的 `referID`。不引用时保持 Quote 为 nil。
+
+Core 的文本引用接口为 `SendQuote(ctx, receiver, content, service.QuoteReference)`，SDK 不新增 protobuf 字段、RPC 或 wire 结构，复用 `Message.Quote` 现有字段承载原消息元数据：
+
+| Core `QuoteReference` | SDK `Message.Quote` | 约定 |
+| --- | --- | --- |
+| `Type` | `Quote.Type.Code` | 原消息类型，取原消息实际类型（如 1、3、34、42、43、47、48、49）；应用消息保留 49，不填写引用回复自身的 57 |
+| `NewID` | `Quote.ID` | 原消息服务端 ID，保留完整 uint64 |
+| `FromUser`（`fromusr`） | `Quote.Sender.Username` | 原消息来源会话或发送账号：单聊为原发送者，群聊收到时为群 ID，自己发出时为当前账号 |
+| `ChatUser`（`chatusr`） | `Quote.Member.Username` | 原消息会话发送者或群成员 ID：单聊与 `fromusr` 相同，群聊收到时为发言成员 |
+| `DisplayName`（`displayname`） | `Quote.Sender.Nickname` | 原消息发送者显示名，可选 |
+| `Content` | `Quote.Content` | 原消息内容或原始消息 XML |
+| `CreateTime` | `Quote.Timestamp` | 原消息创建时间，使用 Unix 秒表示 |
+| `Source`（`msgsource`） | 无 | 最小兼容方案不承载，保持空；不得新增字段或用 `Raw`、正文冒充 |
+
+文本引用示例：
 
 ```go
 reply := &messagetype.Message{
 	Receiver: &contacttype.Contact{Username: receiver},
-	Quote:    &messagetype.Message{ID: originalID},
+	Type:     &message.TypeQuote,
+	Quote: &messagetype.Message{
+		ID:        originalID,
+		Type:      &message.TypeText,
+		Sender:    &contacttype.Contact{Username: originalFromUser, Nickname: "张三"},
+		Member:    &chatroomtype.Member{Username: originalChatUser},
+		Content:   "原消息内容",
+		Timestamp: timestamppb.New(time.Unix(originalCreateTime, 0)),
+	},
 	Data: &messagetype.Message_Text{
 		Text: &messagetype.Text{Content: "收到"},
 	},
@@ -256,9 +279,9 @@ reply := &messagetype.Message{
 _, err := messages.Send(ctx, reply)
 ```
 
-示例中的 receiver 是目标会话用户名，originalID 是 uint64 服务端消息 ID，messages 是注入的 message.Ability。Type 可省略，由 Frame 根据正文 oneof 推导；显式提供时仍须与正文匹配。SDK 契约允许表情、图片和视频正文同时携带 Quote，实际发送能力由 Frame 对接的 Core 接口决定：当前文本带 Quote 时调用 SendQuote，表情把 Quote.ID 映射到 refer_id；图片和视频使用的 CDN 转发入口没有 refer_id，因此返回 Unimplemented，不会为引用额外下载和重传。其他不支持引用的正文也会明确失败，不得丢弃引用后发送普通消息。文本 Quote.ID 为零、或显式 TypeQuote（4957）缺少 Quote 时，仍向 SendQuote 传零，由 Core 校验。表情显式 Quote.ID=0 则由共享 host 拒绝，因为 Core SendEmoji 的 referID=0 表示不引用，无法表达该显式引用；没有 Quote 的表情仍传零。SDK/RPC 不重复校验该业务值，Frame 的这项检查用于防止映射时丢弃引用意图。
+示例中的 receiver 是目标会话用户名，originalID 是 uint64 服务端消息 ID，originalFromUser 与 originalChatUser 分别来自原消息的 `fromusr` 与 `chatusr`，originalCreateTime 是原消息 Unix 秒时间，messages 是注入的 message.Ability。`Type` 可省略，由 Frame 根据正文 oneof 推导；显式提供时仍须与正文匹配。SDK 契约允许表情、图片和视频正文同时携带 Quote：文本带 Quote 时由 Frame 调用 SendQuote，需要完整原消息元数据；表情、图片和视频引用回复仍只把 `Quote.ID` 映射为 Core 对应发送接口的 `referID`，不要求完整元数据。其他不支持引用的正文组合必须明确失败，不得丢弃引用后发送普通消息。引用元数据、来源会话匹配、原消息类型限制和零引用 ID 等业务校验由 Core 完成，SDK/RPC 不重复检查，原样透传请求并保留下游错误分类与说明。
 
-接收时，`TypeQuote`（4957）和 `topic.MessageQuote` 专指文本引用消息，其回复正文使用 Text；带引用的表情、图片、视频保持各自类型和主题。订阅所有引用回复时可订阅 MessageAll 并检查 Quote 是否存在。原消息资料复用 Quote 的 Type、Sender、Member、Data、Timestamp、Raw 等字段；只填来源中实际已知的资料，不为了引用去查询或递归展开完整聊天历史。引用消息的租约与路由依据当前消息的会话，不使用 Quote 中的会话。
+接收时，`TypeQuote`（4957）和 `topic.MessageQuote` 专指文本引用消息，其回复正文使用 Text；带引用的表情、图片、视频保持各自类型和主题。订阅所有引用回复时可订阅 MessageAll 并检查 Quote 是否存在。原消息资料复用 Quote 的 Type、Sender、Member、Content、Data、Timestamp、Raw 等字段，只填来源中实际已知的资料，不为了引用去查询或递归展开完整聊天历史。发送文本引用时按上表映射原消息元数据；现有结构不承载 `Source`，不新增或伪造该字段。引用消息的租约与路由依据当前消息的会话，不使用 Quote 中的会话或成员。
 
 服务端消息 ID 全部使用 uint64，包括 Message.ID、Receipt.ID、Revoke.MessageID、撤回能力及 RPC 参数、群事件 SourceMessageID、RecordItem.NewMsgID 和 CDN 上传结果 NewMsgID。本地 ID、UUID、支付消息 ID 和 CDN 文件 ID 按各自语义保留原类型。原 Quote 类型和 Message_Quote oneof 分支已移除，不提供兼容别名；接入代码改为填写 Message.Quote 和对应正文。protojson 将 uint64 输出为十进制字符串，web 适配也应使用整数或十进制字符串处理，避免经过浮点数丢失精度。
 

@@ -4,6 +4,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golemwx/sdk/topic"
+	chatroomtype "github.com/golemwx/sdk/types/chatroom"
+	contacttype "github.com/golemwx/sdk/types/contact"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -66,5 +69,45 @@ func TestMessagePayloadRoundTrip(t *testing.T) {
 				t.Fatalf("编解码后的消息不一致: got %v, want %v", decoded, test.message)
 			}
 		})
+	}
+}
+
+// TestQuoteMetadataRoundTrip 验证完整引用元数据复用 Message 字段后经 protobuf 编解码不丢字段
+func TestQuoteMetadataRoundTrip(test *testing.T) {
+	const maxID uint64 = ^uint64(0)
+	createdAt := timestamppb.New(time.Unix(1700000000, 0))
+	message := &Message{
+		ID: maxID,
+		Quote: &Message{
+			ID:        maxID,
+			Type:      &Type{Code: 49, Desc: "应用卡片", Topic: topic.MessageAppCard, Direction: DirectionMutual},
+			Sender:    &contacttype.Contact{Username: "room@chatroom", Nickname: "张三"},
+			Member:    &chatroomtype.Member{Chatroom: "room@chatroom", Username: "wxid_member", Nickname: "成员昵称", DisplayName: "群昵称"},
+			Content:   "原消息内容",
+			Raw:       "<msg>原消息</msg>",
+			Timestamp: createdAt,
+			Data:      &Message_Text{Text: &Text{Content: "原消息内容"}},
+		},
+	}
+
+	data, err := proto.Marshal(message)
+	if err != nil {
+		test.Fatalf("编码引用消息失败：%v", err)
+	}
+
+	decoded := new(Message)
+	if err := proto.Unmarshal(data, decoded); err != nil {
+		test.Fatalf("解码引用消息失败：%v", err)
+	}
+
+	if !proto.Equal(message, decoded) {
+		test.Fatalf("引用消息编解码不一致：收到 %v，期望 %v", decoded, message)
+	}
+	quote := decoded.GetQuote()
+	if quote.GetID() != maxID || quote.GetType().GetCode() != 49 ||
+		quote.GetSender().GetUsername() != "room@chatroom" || quote.GetSender().GetNickname() != "张三" ||
+		quote.GetMember().GetUsername() != "wxid_member" || quote.GetContent() != "原消息内容" ||
+		!quote.GetTimestamp().AsTime().Equal(createdAt.AsTime()) {
+		test.Fatalf("引用元数据字段丢失：%v", quote)
 	}
 }

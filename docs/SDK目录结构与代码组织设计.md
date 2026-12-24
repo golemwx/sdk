@@ -804,7 +804,7 @@ frame 可将自己刚保存的插件配置段更新为已知内容，用同一�
 
 插件注入和 `frame.NewServices` 共用同一份业务注册表。新增平台业务时，只在注册表登记接口类型、客户端构造和服务注册方法，不再分别维护插件字段映射与 frame 服务清单。会话租约和插件间能力调用仍单独注册，因为它们按具体插件连接绑定，不属于共享平台业务实现。
 
-业务接口与 RPC 方法应有明确对应关系。当前 SDK 定义 `Send`、`Revoke` 两个公开消息操作，不包含旧 RPC 的 `Forward`。拍一拍通过 Message.data 的 Pat 分支表达，使用 Receiver 和 Pat.To 指定会话与被拍用户，通过 Send 返回公共 Receipt；引用回复通过 Message.Quote 表达。Message.Quote 直接复用 Message，与 Text、Image、Video、Emoji 等正文并存，服务端消息 ID 统一使用 uint64。如将来确认需要转发，必须先确定公开方法与消息返回语义，再同步能力接口、RPC 和双向包装；不保留不会被调用的占位方法。
+业务接口与 RPC 方法应有明确对应关系。当前 SDK 定义 `Send`、`Revoke` 两个公开消息操作，不包含旧 RPC 的 `Forward`。拍一拍通过 Message.data 的 Pat 分支表达，使用 Receiver 和 Pat.To 指定会话与被拍用户，通过 Send 返回公共 Receipt；引用回复通过 Message.Quote 表达。Message.Quote 直接复用 Message，与 Text、Image、Video、Emoji 等正文并存，服务端消息 ID 统一使用 uint64；同步 Core 引用元数据时不新增 protobuf 字段或 RPC，复用现有字段承载 QuoteReference，图片、视频和表情仍只使用 Quote.ID 作为 referID。如将来确认需要转发，必须先确定公开方法与消息返回语义，再同步能力接口、RPC 和双向包装；不保留不会被调用的占位方法。
 
 ### 14.2 control 与业务回调分开
 

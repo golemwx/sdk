@@ -83,7 +83,7 @@ go build -o hello.exe .
 
 命令通过 Kong 结构体标签声明，`Run` 可以绑定调用 context、插件实例和 `*types/command.Invocation`。`owner` 身份由 frame 确认，SDK 在执行命令前检查范围。词法解析仅在 SDK 内部使用。观察与消费统一使用 `*types/event.Event`，消息、系统、联系人和群载荷通过 oneof 提供，消费链排序与继续策略由 frame 实现。订阅 `topic.MessageAll` 会覆盖所有消息子主题，多条重叠订阅在同一模式只投递一次。
 
-消息能力提供 `Send` 和 `Revoke`。引用回复在 `Message.Quote` 中直接填写被引用的 Message，发送时只需原消息 ID，正文仍使用 Text、Emoji、Image 或 Video。拍一拍使用 Message.data 的 Pat 分支，通过同一个 Send 发送并返回 Receipt，目标会话填写 Receiver，被拍用户填写 Pat.To。SDK 只检查发送消息结构是否存在；引用目标、拍一拍和撤回目标等平台业务参数由下游 Core 校验，SDK/RPC 负责透传参数和错误。服务端消息 ID 统一使用 uint64。具体用法见 [SDK 使用指南](docs/SDK使用指南.md)。
+消息能力提供 `Send` 和 `Revoke`。引用回复在 `Message.Quote` 中复用 `Message` 承载被引用原消息元数据：文本引用需填写完整元数据，`Quote.Type.Code`、`Quote.ID`、`Quote.Content`、`Quote.Timestamp` 对应原消息 `type`、`new_id`、`content`、`create_time`，`Quote.Sender.Username` 对应 `fromusr`，`Quote.Member.Username` 对应 `chatusr`，`Quote.Sender.Nickname` 对应 `display_name`；现有结构不承载 `Source`。图片、视频和表情引用回复仍只使用 `Quote.ID` 作为 Core 的 `referID`。拍一拍使用 Message.data 的 Pat 分支，通过同一个 Send 发送并返回 Receipt，目标会话填写 Receiver，被拍用户填写 Pat.To。SDK 只检查发送消息结构是否存在；引用元数据、来源会话、拍一拍和撤回目标等平台业务参数由下游 Core 校验，SDK/RPC 负责透传参数和错误。服务端消息 ID 统一使用 uint64。具体用法见 [SDK 使用指南](docs/SDK使用指南.md)。
 
 收藏能力的标识、分享接收者和 CDN 摘要等平台业务参数由下游 Core 实现校验，SDK/RPC 保留传输结构并透传请求与业务错误。
 

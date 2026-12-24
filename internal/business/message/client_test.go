@@ -9,6 +9,7 @@ import (
 	messageability "github.com/golemwx/sdk/business/message"
 	messagerpc "github.com/golemwx/sdk/internal/rpc/message"
 	"github.com/golemwx/sdk/internal/transport"
+	chatroomtype "github.com/golemwx/sdk/types/chatroom"
 	contacttype "github.com/golemwx/sdk/types/contact"
 	messagetype "github.com/golemwx/sdk/types/message"
 	"google.golang.org/grpc"
@@ -145,8 +146,11 @@ func TestQuotedMessagesRPC(test *testing.T) {
 	client := connectMessageService(test, func(target *grpc.Server) { Register(target, implementation) })
 	quoted := &messagetype.Message{
 		ID: 18446744073709551615, Type: &messageability.TypeImage,
-		Sender: &contacttype.Contact{Username: "room"}, Content: "被引用的图片", Raw: "<msg><img/></msg>",
-		Timestamp: timestamppb.New(time.Unix(1700000000, 123456789)),
+		Direction: messagetype.DirectionInbound,
+		Sender:    &contacttype.Contact{Username: "room@chatroom", Nickname: "张三"},
+		Member:    &chatroomtype.Member{Chatroom: "room@chatroom", Username: "wxid_member", DisplayName: "群昵称"},
+		Content:   "被引用的图片", Raw: "<msg><img/></msg>",
+		Timestamp: timestamppb.New(time.Unix(1700000000, 0)),
 		Data:      &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "original-image"}}},
 	}
 	cases := []struct {
@@ -154,6 +158,8 @@ func TestQuotedMessagesRPC(test *testing.T) {
 		message *messagetype.Message // 待发送的引用回复
 	}{
 		{"文本仅引用 ID", &messagetype.Message{Type: &messageability.TypeQuote, Quote: &messagetype.Message{ID: 18446744073709551615},
+			Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "收到"}}}},
+		{"文本完整引用元数据", &messagetype.Message{Type: &messageability.TypeQuote, Quote: quoted,
 			Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "收到"}}}},
 		{"表情引用图片", &messagetype.Message{Type: &messageability.TypeEmoji, Quote: quoted,
 			Data: &messagetype.Message_Emoji{Emoji: &messagetype.Emoji{Media: &messagetype.Media{MD5: "emoji-md5"}}}}},
@@ -174,6 +180,17 @@ func TestQuotedMessagesRPC(test *testing.T) {
 			}
 			if !proto.Equal(implementation.sent, item.message) {
 				test.Fatalf("正文或引用数据丢失：收到 %v，期望 %v", implementation.sent, item.message)
+			}
+			if quote := implementation.sent.GetQuote(); quote != nil {
+				expected := item.message.GetQuote()
+				if quote.GetID() != expected.GetID() || quote.GetType().GetCode() != expected.GetType().GetCode() ||
+					quote.GetSender().GetUsername() != expected.GetSender().GetUsername() ||
+					quote.GetSender().GetNickname() != expected.GetSender().GetNickname() ||
+					quote.GetMember().GetUsername() != expected.GetMember().GetUsername() ||
+					quote.GetContent() != expected.GetContent() ||
+					!quote.GetTimestamp().AsTime().Equal(expected.GetTimestamp().AsTime()) {
+					test.Fatalf("引用元数据字段丢失：%v", quote)
+				}
 			}
 		})
 	}

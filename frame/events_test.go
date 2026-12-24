@@ -153,8 +153,14 @@ func TestClientEventsRPC(test *testing.T) {
 	announcement := &chatroomtype.Announcement{Content: "新公告", Editor: "alice", Timestamp: timestamp}
 	revoke := &messagetype.Message{ID: 18446744073709551615, Sender: before, Data: &messagetype.Message_System{System: &messagetype.System{Data: &messagetype.System_Revoke{Revoke: &messagetype.Revoke{Conversation: "room", MessageID: 18446744073709551614}}}}}
 	pat := &messagetype.Message{Sender: before, Data: &messagetype.Message_Pat{Pat: &messagetype.Pat{Conversation: "room", From: "alice", To: "bob"}}}
-	quoted := &messagetype.Message{ID: 18446744073709551615, Sender: &contacttype.Contact{Username: "other-room"},
-		Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "原消息"}}}
+	quoted := &messagetype.Message{
+		ID:      18446744073709551615,
+		Type:    &messagetype.Type{Code: 3, Desc: "图片", Topic: topic.MessageImage, Direction: messagetype.DirectionMutual},
+		Sender:  &contacttype.Contact{Username: "other-room", Nickname: "其他群"},
+		Member:  &chatroomtype.Member{Chatroom: "other-room", Username: "other-member", DisplayName: "其他成员"},
+		Content: "被引用的原消息", Raw: "<msg>原消息</msg>", Timestamp: timestamp,
+		Data: &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "original-image"}}},
+	}
 	cases := []struct {
 		event        *eventtype.Event // 待投递的业务事实
 		conversation string           // 实际聊天会话，空字符串表示不受租约筛选
@@ -169,6 +175,8 @@ func TestClientEventsRPC(test *testing.T) {
 			Data: &messagetype.Message_Image{Image: &messagetype.Image{Media: &messagetype.Media{FileID: "image-id"}}}}}}, "alice"},
 		{&eventtype.Event{Topic: topic.MessageVideo, Data: &eventtype.Event_Message{Message: &messagetype.Message{Receiver: before, Direction: messagetype.DirectionOutbound, Quote: quoted,
 			Data: &messagetype.Message_Video{Video: &messagetype.Video{Media: &messagetype.Media{FileID: "video-id"}, Duration: 1.5}}}}}, "alice"},
+		{&eventtype.Event{Topic: topic.MessageQuote, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: &contacttype.Contact{Username: "bob"}, Quote: quoted,
+			Data: &messagetype.Message_Text{Text: &messagetype.Text{Content: "引用回复"}}}}}, "bob"},
 		{&eventtype.Event{Topic: topic.MessageSystem, Data: &eventtype.Event_Message{Message: &messagetype.Message{Sender: room, Data: &messagetype.Message_System{System: &messagetype.System{}}}}}, "room"},
 		{&eventtype.Event{Topic: topic.MessageRevoked, Data: &eventtype.Event_Message{Message: revoke}}, "room"},
 		{&eventtype.Event{Topic: topic.MessagePat, Data: &eventtype.Event_Message{Message: pat}}, "room"},
@@ -229,7 +237,7 @@ func TestClientEventsRPC(test *testing.T) {
 	}
 	services.hub.SetActive("holder", true)
 	test.Cleanup(func() { services.hub.Remove("holder") })
-	for _, target := range []string{"room", "alice"} {
+	for _, target := range []string{"room", "alice", "bob"} {
 		if _, err := services.hub.Acquire(test.Context(), "holder", target, time.Hour); err != nil {
 			test.Fatal(err)
 		}

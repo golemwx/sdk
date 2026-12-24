@@ -37,7 +37,7 @@ message Message {
   string content = 7; // 消息正文
   string raw = 8; // 消息原文
   google.protobuf.Timestamp timestamp = 9; // 消息时间
-  Message quote = 10; // 被引用消息的已知资料，发送引用回复时只需填写 ID
+  Message quote = 10; // 被引用原消息元数据，文本引用需完整填写，图片/视频/表情引用只需 ID
 
   oneof data {
     Text text = 20; // 文本

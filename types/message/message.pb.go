@@ -159,7 +159,7 @@ type Message struct {
 	Content   string                 `protobuf:"bytes,7,opt,name=content,proto3" json:"content,omitempty"`                             // 消息正文
 	Raw       string                 `protobuf:"bytes,8,opt,name=raw,proto3" json:"raw,omitempty"`                                     // 消息原文
 	Timestamp *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=timestamp,proto3" json:"timestamp,omitempty"`                         // 消息时间
-	Quote     *Message               `protobuf:"bytes,10,opt,name=quote,proto3" json:"quote,omitempty"`                                // 被引用消息的已知资料，发送引用回复时只需填写 ID
+	Quote     *Message               `protobuf:"bytes,10,opt,name=quote,proto3" json:"quote,omitempty"`                                // 被引用原消息元数据，文本引用需完整填写，图片/视频/表情引用只需 ID
 	// Types that are valid to be assigned to Data:
 	//
 	//	*Message_Text
