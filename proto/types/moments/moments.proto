@@ -1,0 +1,235 @@
+syntax = "proto3";
+
+package moments;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/moments;momentstype";
+option (go.lint).all = true;
+
+// 朋友圈时间线查询参数
+message TimelineParams {
+  string first_page_md5 = 1 [(go.field).name = "FirstPageMD5"]; // 首页内容摘要
+  uint64 max_id = 2; // 最大朋友圈标识
+  uint64 min_filter_id = 3; // 最小过滤标识
+  uint32 last_request_time = 4; // 上次请求时间
+  uint64 client_latest_id = 5; // 客户端最新标识
+  bytes session = 6; // 会话字节
+  uint32 update_scene = 7; // 更新场景
+  uint32 pull_type = 8; // 拉取类型
+  uint64 min_id_for_pre_page = 9; // 前页最小标识
+  uint64 min_id_for_unread = 10; // 未读范围最小标识
+}
+
+// 朋友圈用户页查询参数
+message UserPageParams {
+  string username = 1; // 目标用户名，空值表示当前用户
+  string first_page_md5 = 2 [(go.field).name = "FirstPageMD5"]; // 首页内容摘要
+  uint64 max_id = 3; // 最大朋友圈标识
+  uint32 source = 4; // 来源值
+  uint64 min_filter_id = 5; // 最小过滤标识
+  uint32 last_request_time = 6; // 上次请求时间
+  uint32 filter_type = 7; // 过滤类型
+}
+
+// 朋友圈发布参数
+message PostParams {
+  string content = 1; // 发布正文
+  string client_id = 2; // 客户端发布标识
+  uint32 privacy = 3; // 可见范围值
+  repeated string with_users = 4; // 提醒用户
+  repeated string visible_users = 5; // 可见用户
+  repeated string blacklist = 6; // 不可见用户
+  string app_name = 7; // 发布来源应用名
+  string app_id = 8; // 发布来源应用标识
+  string images_url = 9; // 以半角逗号分隔的图片 URL
+  string video_url = 10; // 视频 URL
+  string cover_url = 11; // 视频封面 URL
+}
+
+// 朋友圈评论或点赞参数
+message CommentParams {
+  uint64 id = 1; // 朋友圈标识
+  string username = 2; // 朋友圈作者用户名
+  uint32 type = 3; // 评论类型
+  string content = 4; // 评论正文
+  string client_id = 5; // 客户端评论标识
+  string receiver = 6; // 回复接收者用户名
+  string receiver_nickname = 7; // 回复接收者昵称
+  int32 reply_comment_id = 8; // 被回复评论标识
+  uint64 reply_comment_id2 = 9; // 第二个回复标识
+  int32 object_create_time = 10; // 朋友圈创建时间
+}
+
+// 朋友圈操作参数
+message Operation {
+  uint64 id = 1; // 朋友圈或评论标识
+  uint32 type = 2; // 操作类型
+  bytes extend = 3; // 操作扩展数据
+}
+
+// 朋友圈互动用户
+message Actor {
+  string username = 1; // 用户名
+  string nickname = 2; // 昵称
+  uint32 source = 3; // 来源
+  uint32 type = 4; // 类型
+}
+
+// 朋友圈评论
+message CommentInfo {
+  string username = 1; // 用户名
+  string nickname = 2; // 昵称
+  uint32 source = 3; // 来源
+  uint32 type = 4; // 类型
+  string content = 5; // 内容
+  uint32 create_time = 6; // 创建时间
+  int32 comment_id = 7; // 评论标识
+  int32 reply_comment_id = 8; // 回复评论标识
+  string reply_username = 9; // 回复用户名
+  uint32 is_not_rich_text = 10; // 是否非富文本
+  uint64 reply_comment_id2 = 11; // 第二个回复标识
+  uint64 comment_id2 = 12; // 评论标识
+  uint32 delete_flag = 13; // 删除标志
+  uint32 comment_flag = 14; // 评论标志
+}
+
+// 朋友圈对象应用信息
+message ObjectAppInfo {
+  string map_poi_id = 1; // 地图 POI 标识
+  uint32 app_id = 2; // 应用标识
+  string username = 3; // 用户名
+  string redirect_url = 4; // 重定向 URL
+  uint32 show_type = 5; // 显示类型
+  uint32 r_score = 6; // 推荐分数
+}
+
+// 朋友圈对象红包信息
+message ObjectRedEnvelops {
+  uint32 reward_count = 1; // 打赏数量
+  bytes reward_user_list = 2; // 打赏用户列表
+  uint32 report_id = 3; // 上报标识
+  uint32 report_key = 4; // 上报密钥
+  uint32 resource_id = 5; // 资源标识
+}
+
+// 朋友圈对象
+message Object {
+  uint64 id = 1; // 标识
+  string username = 2; // 用户名
+  string nickname = 3; // 昵称
+  uint32 create_time = 4; // 创建时间
+  string description_xml = 5; // 对象 XML 描述
+  uint32 like_flag = 6; // 点赞标志
+  uint32 like_count = 7; // 点赞数量
+  uint32 like_user_count = 8; // 点赞用户数量
+  repeated Actor like_users = 9; // 点赞用户
+  uint32 comment_count = 10; // 评论数量
+  uint32 comment_user_count = 11; // 评论用户数量
+  repeated CommentInfo comments = 12; // 评论列表
+  uint32 with_count = 13; // 关联数量
+  uint32 with_user_count = 14; // 关联用户数量
+  repeated Actor with_users = 15; // 关联用户
+  uint32 extend_flag = 16; // 扩展标志
+  uint32 no_change = 17; // 无变化标志
+  uint32 chatroom_count = 18; // 分组数量
+  repeated uint64 chatroom_list = 19; // 分组标识
+  uint32 is_not_rich_text = 20; // 是否非富文本
+  string refer_username = 21; // 引用用户名
+  uint64 refer_id = 22; // 引用标识
+  uint32 black_list_count = 23; // 黑名单数量
+  repeated bytes black_list = 24; // 黑名单
+  uint32 delete_flag = 25; // 删除标志
+  uint32 chatroom_user_count = 26; // 分组用户数量
+  repeated bytes chatroom_users = 27; // 分组用户
+  repeated bytes operations = 28; // 对象操作数据
+  ObjectRedEnvelops red_envelops = 29; // 红包信息
+  ObjectAppInfo app_info = 30; // 应用信息
+}
+
+// 朋友圈互动变更
+message Interaction {
+  uint64 id = 1; // 标识
+  uint32 operate = 2; // 操作类型
+  bytes extend = 3; // 扩展数据
+}
+
+// 朋友圈服务端配置
+message ServerConfig {
+  int32 post_mention_limit = 1; // 发布提醒数量限制
+  int32 copy_and_paste_word_limit = 2; // 复制粘贴字数限制
+}
+
+// 朋友圈广告
+message Advertisement {
+  Object object = 1; // 广告对象
+  string info = 2; // 广告信息
+  uint32 position = 3; // 位置
+}
+
+// 朋友圈推荐
+message Recommendation {
+  Object object = 1; // 推荐对象
+  string info = 2; // 推荐信息
+}
+
+// 朋友圈时间线结果
+message TimelineResult {
+  string first_page_md5 = 1 [(go.field).name = "FirstPageMD5"]; // 首页摘要
+  uint32 object_count = 2; // 对象数量
+  repeated Object objects = 3; // 对象列表
+  uint32 new_request_time = 4; // 新请求时间
+  uint32 object_count_for_same_md5 = 5 [(go.field).name = "ObjectCountForSameMD5"]; // 相同摘要的对象数量
+  uint32 control_flag = 6; // 控制标志
+  ServerConfig server_config = 7; // 服务端配置
+  repeated Advertisement advertisements = 8; // 广告列表
+  bytes session = 9; // 会话字节
+  repeated Recommendation recommendations = 10; // 推荐列表
+  repeated uint64 deleted_advertisement_ids = 11; // 已删除广告标识
+  uint32 unread_count = 12; // 未读数量
+  repeated uint64 unread_ids = 13; // 未读标识
+}
+
+// 朋友圈用户页结果
+message UserPageResult {
+  string first_page_md5 = 1 [(go.field).name = "FirstPageMD5"]; // 首页摘要
+  uint32 object_count = 2; // 对象数量
+  repeated Object objects = 3; // 对象列表
+  uint32 object_total_count = 4; // 对象总数
+  uint32 new_request_time = 5; // 新请求时间
+  uint32 object_count_for_same_md5 = 6 [(go.field).name = "ObjectCountForSameMD5"]; // 相同摘要的对象数量
+  ServerConfig server_config = 7; // 服务端配置
+  uint64 limited_id = 8; // 限制标识
+  uint64 continue_id = 9; // 继续标识
+  string return_tips = 10; // 返回提示
+}
+
+// 朋友圈详情结果
+message DetailResult {
+  Object object = 1; // 朋友圈对象
+}
+
+// 朋友圈发布结果
+message PostResult {
+  Object object = 1; // 朋友圈对象
+  string spam_tips = 2; // 垃圾内容提示
+}
+
+// 朋友圈评论或点赞结果
+message CommentResult {
+  Object object = 1; // 朋友圈对象
+}
+
+// 朋友圈操作结果
+message OperateResult {
+  uint32 count = 1; // 操作数量
+  repeated int32 codes = 2; // 逐项结果码
+}
+
+// 一页朋友圈同步数据
+message SyncResult {
+  repeated Object objects = 1; // 朋友圈对象变更
+  repeated Interaction interactions = 2; // 互动变更
+  bytes key = 3; // 下次同步游标
+  bool has_more = 4; // 是否还有后续数据
+}

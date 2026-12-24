@@ -2,10 +2,17 @@ package business
 
 import (
 	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	favoriteability "github.com/golemwx/sdk/business/favorite"
 	labelability "github.com/golemwx/sdk/business/label"
+	miniappability "github.com/golemwx/sdk/business/miniapp"
+	momentsability "github.com/golemwx/sdk/business/moments"
+	officialability "github.com/golemwx/sdk/business/official"
+	paymentability "github.com/golemwx/sdk/business/payment"
+	userability "github.com/golemwx/sdk/business/user"
 	"google.golang.org/grpc"
 )
 
@@ -48,17 +55,45 @@ func TestRegistrationsReturnsCopy(test *testing.T) {
 	}
 }
 
-// TestRegistryRegistersFavoriteAndLabel 验证 frame 注册表发布收藏和标签 RPC 服务
-func TestRegistryRegistersFavoriteAndLabel(test *testing.T) {
+// TestRegistryExcludesInternalServices 验证注册表不暴露登录、同步和上报服务
+func TestRegistryExcludesInternalServices(test *testing.T) {
+	registrations := Registrations()
+	if len(registrations) != 11 {
+		test.Fatalf("公开业务注册数量应为 11，实际为 %d", len(registrations))
+	}
+	forbidden := []string{"/business/login", "/business/sync", "/business/report"}
+	for _, registration := range registrations {
+		path := registration.Interface.PkgPath()
+		if slices.ContainsFunc(forbidden, func(part string) bool { return strings.HasSuffix(path, part) }) {
+			test.Fatalf("注册表暴露了内部服务：%s", path)
+		}
+	}
+}
+
+// TestRegistryRegistersBusinessServices 验证 frame 注册表发布全部公开业务 RPC 服务
+func TestRegistryRegistersBusinessServices(test *testing.T) {
 	server := grpc.NewServer()
 	defer server.Stop()
 	RegisterServices(server, map[reflect.Type]any{
 		reflect.TypeFor[favoriteability.Ability](): struct{ favoriteability.Ability }{},
 		reflect.TypeFor[labelability.Ability]():    struct{ labelability.Ability }{},
+		reflect.TypeFor[miniappability.Ability]():  struct{ miniappability.Ability }{},
+		reflect.TypeFor[momentsability.Ability]():  struct{ momentsability.Ability }{},
+		reflect.TypeFor[officialability.Ability](): struct{ officialability.Ability }{},
+		reflect.TypeFor[paymentability.Ability]():  struct{ paymentability.Ability }{},
+		reflect.TypeFor[userability.Ability]():     struct{ userability.Ability }{},
 	})
 
 	services := server.GetServiceInfo()
-	for _, name := range []string{"rpc.favorite.Service", "rpc.label.Service"} {
+	for _, name := range []string{
+		"rpc.favorite.Service",
+		"rpc.label.Service",
+		"rpc.miniapp.Service",
+		"rpc.moments.Service",
+		"rpc.official.Service",
+		"rpc.payment.Service",
+		"rpc.user.Service",
+	} {
 		if _, exists := services[name]; !exists {
 			test.Errorf("注册表未注册业务服务 %q", name)
 		}

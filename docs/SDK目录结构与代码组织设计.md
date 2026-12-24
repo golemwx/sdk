@@ -56,6 +56,8 @@ frame 的 web/lib 两种模式只影响 frame 如何调用 core。插件看到�
 
 CDN 媒体由独立的 `cdn.Ability` 提供。聊天和记录媒体通过 `UploadFile`、`UploadImage`、`UploadVideo` 流式上传；朋友圈图片和视频使用独立的 `UploadMomentsImage`、`UploadMomentsVideo`，因为 core 使用不同协议且返回 URL 结果。图片、视频封面和文件通过 `DownloadImage`、`DownloadVideo`、`DownloadVideoCover`、`DownloadFile` 服务端流下载。消息业务只负责发送已构造的消息。
 
+插件业务接口与 frame 已接入的 Core 业务域一一对应，包括消息、CDN、联系人、群聊、收藏、标签、小程序、朋友圈、公众号、支付和当前账号。`login`、`sync`、`report` 属于 frame 生命周期或内部链路，不声明为插件能力；`about`、`keeper`、`verify` 等内部服务也不对外声明。
+
 SDK 不在这条链里重复实现平台协议、联系人缓存或插件路由。Message 和 Favorite RPC 不重复校验 Core 已处理的业务参数；SDK 保留消息结构、Favorite CDN 项结构、流协议、配置和框架契约等自身负责的检查，并透传业务参数和下游错误。
 
 ## 3. 推荐目录
@@ -96,7 +98,12 @@ golem-sdk/
 │   ├── contact/ability.go
 │   ├── chatroom/ability.go
 │   ├── favorite/ability.go
-│   └── label/ability.go
+│   ├── label/ability.go
+│   ├── miniapp/ability.go       # 小程序登录、数据、手机号、头像与授权
+│   ├── moments/ability.go       # 朋友圈查询、发布、互动与管理
+│   ├── official/ability.go      # 公众号关注、授权与文章操作
+│   ├── payment/ability.go       # 银行卡、收款与红包
+│   └── user/ability.go          # 当前账号资料、安全、二维码与运动上报
 ├── session/                       # 会话租约等插件框架能力
 │   └── ability.go
 ├── capability/                    # 插件间能力调用等插件框架能力
@@ -109,6 +116,11 @@ golem-sdk/
 │   ├── chatroom/
 │   ├── favorite/
 │   ├── label/
+│   ├── miniapp/
+│   ├── moments/
+│   ├── official/
+│   ├── payment/
+│   ├── user/
 │   ├── plugin/                    # 元数据、订阅、插件描述
 │   ├── event/                     # 通用 Event oneof
 │   ├── system/                    # 机器人系统事件载荷

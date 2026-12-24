@@ -1,0 +1,229 @@
+syntax = "proto3";
+
+package rpc.miniapp;
+
+import "internal/patch/go.proto";
+import "types/miniapp/miniapp.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/miniapp;miniapprpc";
+option (go.lint).all = true;
+
+// 小程序业务服务
+service Service {
+  rpc JSLogin(JSLogin.Request) returns (JSLogin.Response);
+  rpc QrcodeAuthLogin(QrcodeAuthLogin.Request) returns (QrcodeAuthLogin.Response);
+  rpc GetRuntimeSession(GetRuntimeSession.Request) returns (GetRuntimeSession.Response);
+  rpc GetSessionQRCode(GetSessionQRCode.Request) returns (GetSessionQRCode.Response);
+  rpc OperateWxData(OperateWxData.Request) returns (OperateWxData.Response);
+  rpc CloudCallFunction(CloudCallFunction.Request) returns (CloudCallFunction.Response);
+  rpc SendVerifyCode(SendVerifyCode.Request) returns (SendVerifyCode.Response);
+  rpc CheckVerifyCode(CheckVerifyCode.Request) returns (CheckVerifyCode.Response);
+  rpc GetAllMobile(GetAllMobile.Request) returns (GetAllMobile.Response);
+  rpc AddMobile(AddMobile.Request) returns (AddMobile.Response);
+  rpc DelMobile(DelMobile.Request) returns (DelMobile.Response);
+  rpc GetRandomAvatar(GetRandomAvatar.Request) returns (GetRandomAvatar.Response);
+  rpc AddAvatar(AddAvatar.Request) returns (AddAvatar.Response);
+  rpc UploadAvatarImg(UploadAvatarImg.Request) returns (UploadAvatarImg.Response);
+  rpc GetRecord(GetRecord.Request) returns (GetRecord.Response);
+  rpc AddRecord(AddRecord.Request) returns (AddRecord.Response);
+  rpc GetUserOpenID(GetUserOpenID.Request) returns (GetUserOpenID.Response);
+  rpc OauthSdkApp(OauthSdkApp.Request) returns (OauthSdkApp.Response);
+  rpc ThirdAppGrant(ThirdAppGrant.Request) returns (ThirdAppGrant.Response);
+}
+
+// 获取小程序 JS 登录信息
+message JSLogin {
+  message Request {
+    string app_id = 1; // 小程序标识
+  }
+  message Response {
+    .miniapp.JSLoginResult result = 1; // JS 登录结果
+  }
+}
+
+// 使用二维码授权小程序
+message QrcodeAuthLogin {
+  message Request {
+    string uuid = 1; // 二维码标识
+  }
+  message Response {
+    string result = 1; // 授权结果
+  }
+}
+
+// 获取小程序运行时会话
+message GetRuntimeSession {
+  message Request {
+    string app_id = 1; // 小程序标识
+  }
+  message Response {
+    .miniapp.RuntimeSession result = 1; // 运行时会话
+  }
+}
+
+// 获取运行时支付二维码
+message GetSessionQRCode {
+  message Request {
+    .miniapp.SessionQRCodeParams params = 1; // 请求参数
+  }
+  message Response {
+    string result = 1; // 二维码内容
+  }
+}
+
+// 操作小程序数据
+message OperateWxData {
+  message Request {
+    string app_id = 1; // 小程序标识
+    bytes data = 2; // 业务数据
+    int32 operate = 3; // 操作类型
+  }
+  message Response {
+    .miniapp.JSOperateResult result = 1; // 操作结果
+  }
+}
+
+// 调用小程序云函数
+message CloudCallFunction {
+  message Request {
+    string app_id = 1; // 小程序标识
+    bytes data = 2; // 调用数据
+  }
+  message Response {
+    .miniapp.JSOperateResult result = 1; // 调用结果
+  }
+}
+
+// 发送手机号验证码
+message SendVerifyCode {
+  message Request {
+    string app_id = 1; // 小程序标识
+    string mobile = 2; // 手机号
+    int32 operate = 3; // 操作类型
+  }
+  message Response {
+    .miniapp.VerifyCodeSent result = 1; // 发送结果
+  }
+}
+
+// 校验手机号验证码
+message CheckVerifyCode {
+  message Request {
+    string app_id = 1; // 小程序标识
+    string mobile = 2; // 手机号
+    string code = 3; // 验证码
+    int32 operate = 4; // 操作类型
+  }
+  message Response {
+    .miniapp.VerifyCodeResult result = 1; // 校验结果
+  }
+}
+
+// 获取小程序可见手机号
+message GetAllMobile {
+  message Request {
+    string app_id = 1; // 小程序标识
+  }
+  message Response {
+    repeated .miniapp.PhoneItem items = 1; // 手机号列表
+  }
+}
+
+// 绑定小程序手机号
+message AddMobile {
+  message Request {
+    string app_id = 1; // 小程序标识
+    string mobile = 2; // 手机号
+    string code = 3; // 验证码
+  }
+  message Response {
+    .miniapp.VerifyCodeResult result = 1; // 绑定结果
+  }
+}
+
+// 解绑小程序手机号
+message DelMobile {
+  message Request {
+    string app_id = 1; // 小程序标识
+    string mobile = 2; // 手机号
+  }
+  message Response {}
+}
+
+// 获取随机头像建议
+message GetRandomAvatar {
+  message Request {
+    string app_id = 1; // 小程序标识
+  }
+  message Response {
+    .miniapp.RandomAvatar result = 1; // 头像建议
+  }
+}
+
+// 添加小程序头像
+message AddAvatar {
+  message Request {
+    string app_id = 1; // 小程序标识
+    string nickname = 2; // 昵称
+    string file_key = 3; // 文件 Key
+  }
+  message Response {}
+}
+
+// 上传小程序头像
+message UploadAvatarImg {
+  message Request {
+    string app_id = 1; // 小程序标识
+    bytes image = 2; // 头像图片数据
+  }
+  message Response {
+    .miniapp.AvatarImageResult result = 1; // 上传结果
+  }
+}
+
+// 获取小程序使用记录
+message GetRecord {
+  message Request {}
+  message Response {
+    .miniapp.UsageRecord result = 1; // 使用记录
+  }
+}
+
+// 添加小程序使用记录
+message AddRecord {
+  message Request {
+    string username = 1; // 小程序用户名
+  }
+  message Response {}
+}
+
+// 查询业务用户 OpenID
+message GetUserOpenID {
+  message Request {
+    string app_id = 1; // 小程序标识
+    string username = 2; // 用户用户名
+  }
+  message Response {
+    .miniapp.UserOpenID result = 1; // 用户 OpenID
+  }
+}
+
+// 确认第三方 SDK 授权
+message OauthSdkApp {
+  message Request {
+    .miniapp.OauthSdkAppParams params = 1; // 请求参数
+  }
+  message Response {
+    .miniapp.SDKAuthResult result = 1; // 授权结果
+  }
+}
+
+// 发起第三方应用授权
+message ThirdAppGrant {
+  message Request {
+    .miniapp.ThirdAppGrantParams params = 1; // 请求参数
+  }
+  message Response {
+    string result = 1; // 授权地址
+  }
+}

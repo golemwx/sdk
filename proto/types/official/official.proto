@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package official;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/official;officialtype";
+option (go.lint).all = true;
+
+// 关注公众号结果
+message VerifyResult {
+  string username = 1; // 公众号用户名
+}
+
+// 公众号逐项错误
+message OperateError {
+  string title = 1; // 错误标题
+  string content = 2; // 错误正文
+}
+
+// 公众号操作结果
+message OperateResult {
+  int32 code = 1; // 返回码
+  uint32 count = 2; // 操作数量
+  repeated int32 codes = 3; // 逐项结果码
+  repeated OperateError messages = 4; // 逐项错误
+}
+
+// 公众号 JSAPI 权限
+message JSAPIPermission {
+  uint32 value1 = 1; // 权限值 1
+  uint32 value2 = 2; // 权限值 2
+  uint32 value3 = 3; // 权限值 3
+  uint32 value4 = 4; // 权限值 4
+}
+
+// 公众号授权范围
+message ScopeInfo {
+  string scope = 1; // 授权范围
+  uint32 status = 2; // 授权范围状态
+  string description = 3; // 授权范围说明
+  repeated string apis = 4; // API 列表
+}
+
+// 公众号 HTTP 头
+message HTTPHeader {
+  string key = 1; // 键
+  string value = 2; // 值
+}
+
+// 获取公众号 A8Key 结果
+message A8KeyResult {
+  string full_url = 1; // 完整 URL
+  string a8_key = 2; // A8 密钥
+  string action_code = 3; // 动作码
+  string title = 4; // 标题
+  string content = 5; // 内容
+  JSAPIPermission jsapi_permission = 6; // JSAPI 权限
+  string username = 7; // 公众号用户名
+  string share_url = 8; // 分享 URL
+  repeated ScopeInfo scopes = 9; // 授权范围
+  string antispam_ticket = 10; // 反垃圾票据
+  string ssid = 11; // SSID
+  string mid = 12; // MID
+  repeated HTTPHeader http_headers = 13; // HTTP 头
+  string wording = 14; // 文案
+  string avatar = 15; // 头像 URL
+  string menu_wording = 16; // 菜单文案
+}
+
+// 公众号 JSAPI 预验证参数
+message JSAPIPreVerifyParams {
+  string url = 1; // 待验证页面地址
+  string app_id = 2; // 公众号应用标识
+  repeated string jsapi_list = 3; // 待验证 JSAPI 列表
+  string timestamp = 4; // 签名时间
+  string nonce_string = 5; // 签名随机串
+  string signature = 6; // 签名
+  string signature_method = 7; // 签名算法
+  uint32 scene = 8; // 场景值
+  string source_app_id = 9; // 来源应用标识
+  repeated bytes tag_names = 10; // 标签名原始字节
+}
+
+// 公众号 JSAPI 基础结果
+message JSAPIResult {
+  int32 code = 1; // 返回码
+  string error = 2; // 错误信息
+  string json = 3; // 微信响应 JSON
+}
+
+// 公众号 JSAPI 预验证结果
+message JSAPIPreVerifyResult {
+  JSAPIResult jsapi_result = 1; // JSAPI 基础结果
+  repeated string verify_info_list = 2; // 验证信息
+  repeated string domain_path_list = 3; // 域名路径
+  string app_avatar_url = 4; // 应用头像 URL
+  string app_nickname = 5; // 应用昵称
+}
+
+// 公众号 OAuth 授权参数
+message OAuthParams {
+  string url = 1; // 授权页面地址
+  string app_id = 2; // 公众号应用标识
+  string scope = 3; // 授权范围
+  string state = 4; // 授权状态原文
+  string biz_username = 5; // 业务用户名
+}
+
+// 公众号 OAuth 授权结果
+message OAuthResult {
+  repeated bytes scope_list = 1; // 授权范围列表
+  string app_name = 2; // 应用名称
+  string app_icon_url = 3; // 应用图标 URL
+  string redirect_url = 4; // 重定向 URL
+  bool is_recent_has_auth = 5; // 最近是否有授权
+  bool is_silent_auth = 6; // 是否静默授权
+  bool is_call_server_when_confirm = 7; // 确认时是否调用服务器
+}
+
+// 公众号文章操作结果
+message ArticleResult {
+  string response_body = 1; // Core 返回的响应正文
+}

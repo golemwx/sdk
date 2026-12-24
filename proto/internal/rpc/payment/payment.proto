@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package rpc.payment;
+
+import "internal/patch/go.proto";
+import "types/payment/payment.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/payment;paymentrpc";
+option (go.lint).all = true;
+
+// 支付业务服务
+service Service {
+  rpc GetBankCardList(GetBankCardList.Request) returns (GetBankCardList.Response);
+  rpc GeneratePayQCode(GeneratePayQCode.Request) returns (GeneratePayQCode.Response);
+  rpc CollectMoney(CollectMoney.Request) returns (CollectMoney.Response);
+  rpc QueryHongBaoDetail(QueryHongBaoDetail.Request) returns (QueryHongBaoDetail.Response);
+  rpc QueryHongBaoList(QueryHongBaoList.Request) returns (QueryHongBaoList.Response);
+  rpc GrabHongBao(GrabHongBao.Request) returns (GrabHongBao.Response);
+}
+
+// 获取银行卡列表
+message GetBankCardList {
+  message Request {}
+  message Response {
+    .payment.TenPayResult result = 1; // 腾讯支付结果
+  }
+}
+
+// 生成收款二维码
+message GeneratePayQCode {
+  message Request {}
+  message Response {
+    .payment.QRCodeResult result = 1; // 二维码结果
+  }
+}
+
+// 发起收款
+message CollectMoney {
+  message Request {
+    .payment.CollectMoneyParams params = 1; // 收款参数
+  }
+  message Response {
+    .payment.TenPayResult result = 1; // 腾讯支付结果
+  }
+}
+
+// 查询红包详情
+message QueryHongBaoDetail {
+  message Request {
+    .payment.QueryHongBaoDetailParams params = 1; // 查询参数
+  }
+  message Response {
+    .payment.HongBaoResult result = 1; // 红包结果
+  }
+}
+
+// 查询红包列表
+message QueryHongBaoList {
+  message Request {
+    .payment.QueryHongBaoListParams params = 1; // 查询参数
+  }
+  message Response {
+    .payment.HongBaoResult result = 1; // 红包结果
+  }
+}
+
+// 领取红包
+message GrabHongBao {
+  message Request {
+    .payment.GrabHongBaoParams params = 1; // 领取参数
+  }
+  message Response {
+    .payment.HongBaoResult result = 1; // 红包结果
+  }
+}

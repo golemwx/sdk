@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package rpc.user;
+
+import "internal/patch/go.proto";
+import "types/user/user.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/user;userrpc";
+option (go.lint).all = true;
+
+// 当前账号业务服务
+service Service {
+  rpc GetProfile(GetProfile.Request) returns (GetProfile.Response);
+  rpc UpdateProfile(UpdateProfile.Request) returns (UpdateProfile.Response);
+  rpc UploadAvatar(UploadAvatar.Request) returns (UploadAvatar.Response);
+  rpc GetQRCode(GetQRCode.Request) returns (GetQRCode.Response);
+  rpc SetPrivacy(SetPrivacy.Request) returns (SetPrivacy.Response);
+  rpc SetAlias(SetAlias.Request) returns (SetAlias.Response);
+  rpc GetSafetyInfo(GetSafetyInfo.Request) returns (GetSafetyInfo.Response);
+  rpc DelSafeDevice(DelSafeDevice.Request) returns (DelSafeDevice.Response);
+  rpc ReportMotion(ReportMotion.Request) returns (ReportMotion.Response);
+}
+
+// 查询当前账号资料
+message GetProfile {
+  message Request {}
+  message Response {
+    .user.ProfileResult result = 1; // 资料结果
+  }
+}
+
+// 更新当前账号资料
+message UpdateProfile {
+  message Request {
+    .user.UpdateProfileParams params = 1; // 修改参数
+  }
+  message Response {
+    .user.OperateResult result = 1; // 操作结果
+  }
+}
+
+// 上传当前账号头像
+message UploadAvatar {
+  message Request {
+    bytes image = 1; // 头像图片数据
+  }
+  message Response {
+    .user.UploadAvatarResult result = 1; // 上传结果
+  }
+}
+
+// 获取当前账号二维码
+message GetQRCode {
+  message Request {
+    uint32 style = 1; // 二维码样式
+  }
+  message Response {
+    .user.QRCodeResult result = 1; // 二维码结果
+  }
+}
+
+// 设置当前账号隐私项
+message SetPrivacy {
+  message Request {
+    int32 function = 1; // 隐私功能编号
+    int32 value = 2; // 设置值
+  }
+  message Response {
+    .user.OperateResult result = 1; // 操作结果
+  }
+}
+
+// 设置当前账号微信号
+message SetAlias {
+  message Request {
+    string alias = 1; // 微信号
+  }
+  message Response {
+    .user.SetResult result = 1; // 设置结果
+  }
+}
+
+// 查询安全设备信息
+message GetSafetyInfo {
+  message Request {}
+  message Response {
+    .user.SafetyInfoResult result = 1; // 安全信息结果
+  }
+}
+
+// 删除安全设备
+message DelSafeDevice {
+  message Request {
+    string uuid = 1; // 设备 UUID
+  }
+  message Response {
+    .user.DeleteSafeDeviceResult result = 1; // 删除结果
+  }
+}
+
+// 上报运动步数
+message ReportMotion {
+  message Request {
+    string device_id = 1; // 设备标识
+    string device_type = 2; // 设备类型
+    int64 step_count = 3; // 步数
+  }
+  message Response {
+    .user.MotionResult result = 1; // 上报结果
+  }
+}

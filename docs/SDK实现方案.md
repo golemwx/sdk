@@ -170,6 +170,13 @@ Favorite RPC 透传收藏 ID、分享接收者和 CDN 资源标识/摘要等 Cor
 - `business/cdn/ability.go`
 - `business/contact/ability.go`
 - `business/chatroom/ability.go`
+- `business/favorite/ability.go`
+- `business/label/ability.go`
+- `business/miniapp/ability.go`
+- `business/moments/ability.go`
+- `business/official/ability.go`
+- `business/payment/ability.go`
+- `business/user/ability.go`
 - `internal/command/lexer.go`，不公开插件不使用的 Lex
 - `plugin/interfaces.go`、`plugin/serve.go` 的公开签名
 - 新增 `frame` 的初始公开 API
@@ -416,7 +423,7 @@ SDK 已落地的事件扩展包括：`types/event.Event`、`types/system`、联�
 
 - `internal/transport`
 - `internal/rpc/**` 生成代码
-- `internal/business/message`、`cdn`、`contact`、`chatroom`、`favorite`、`label`
+- `internal/business/message`、`cdn`、`contact`、`chatroom`、`favorite`、`label`、`miniapp`、`moments`、`official`、`payment`、`user`
 - `internal/frame`
 - `frame/client.go`、`frame/options.go`
 - `plugin/serve.go` 与其内部装配

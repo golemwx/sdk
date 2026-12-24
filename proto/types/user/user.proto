@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package user;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/user;usertype";
+option (go.lint).all = true;
+
+// 当前账号资料修改参数，未提供的字段保持不变
+message UpdateProfileParams {
+  optional string nickname = 1; // 昵称
+  optional int32 gender = 2; // 性别
+  optional string country = 3; // 国家或地区
+  optional string province = 4; // 省份
+  optional string city = 5; // 城市
+  optional string signature = 6; // 个性签名
+}
+
+// 当前账号资料
+message Profile {
+  string username = 1; // 用户名
+  string nickname = 2; // 昵称
+  string alias = 3; // 微信号
+  string email = 4; // 邮箱
+  string mobile = 5; // 手机号
+  int32 gender = 6; // 性别
+  string country = 7; // 国家或地区
+  string province = 8; // 省份
+  string city = 9; // 城市
+  string signature = 10; // 个性签名
+  bytes avatar_data = 11; // 头像数据
+  string big_avatar_url = 12; // 大头像 URL
+  string small_avatar_url = 13; // 小头像 URL
+}
+
+// 当前账号资料结果
+message ProfileResult {
+  Profile profile = 1; // 账号资料
+}
+
+// 资料或隐私逐项错误
+message OperateError {
+  string title = 1; // 错误标题
+  string content = 2; // 错误正文
+}
+
+// 资料或隐私操作结果
+message OperateResult {
+  int32 code = 1; // 返回码
+  uint32 count = 2; // 操作数量
+  repeated int32 codes = 3; // 逐项结果码
+  repeated OperateError messages = 4; // 逐项错误
+}
+
+// 上传头像结果
+message UploadAvatarResult {
+  uint32 size = 1; // 总长度
+  uint32 offset = 2; // 起始位置
+  string final_md5 = 3 [(go.field).name = "FinalMD5"]; // 最终图片 MD5
+  string big_avatar_url = 4; // 大头像 URL
+  string small_avatar_url = 5; // 小头像 URL
+}
+
+// 个人二维码结果
+message QRCodeResult {
+  bytes image = 1; // 二维码图片
+  uint32 style = 2; // 样式版本
+  string footer_wording = 3; // 底部文字
+  string revoke_qrcode_id = 4 [(go.field).name = "RevokeQRCodeID"]; // 撤销二维码标识
+  string revoke_qrcode_wording = 5 [(go.field).name = "RevokeQRCodeWording"]; // 撤销后的提示文字
+}
+
+// 通用设置结果
+message SetResult {}
+
+// 安全设备
+message SafetyDevice {
+  string uuid = 1; // 设备 UUID
+  string device_name = 2; // 设备名称
+  string device_type = 3; // 设备类型
+  uint64 last_time = 4; // 最后登录时间
+}
+
+// 当前账号安全信息
+message SafetyInfo {
+  repeated SafetyDevice devices = 1; // 设备列表
+  bool has_voice = 2; // 是否有语音
+  bool switch_voice = 3; // 语音开关
+  bool has_face = 4; // 是否有人脸
+  bool switch_face = 5; // 人脸开关
+  bool has_password = 6; // 是否有微信密码
+}
+
+// 安全信息结果
+message SafetyInfoResult {
+  SafetyInfo info = 1; // 安全信息
+}
+
+// 删除安全设备结果
+message DeleteSafeDeviceResult {
+  uint64 rest_count = 1; // 剩余安全设备数
+}
+
+// 运动设备信息
+message SportDeviceInfo {
+  string bundle_id = 1; // Bundle ID
+  string app_name = 2; // 应用名称
+  uint32 step_count = 3; // 步数
+  bool is_apple_watch = 4; // 是否为 Apple Watch
+  bool is_white_list = 5; // 是否白名单
+  bool is_local_iphone = 6; // 是否本地 iPhone
+}
+
+// 步数上报结果
+message MotionResult {
+  SportDeviceInfo device_info = 1; // 设备信息
+}

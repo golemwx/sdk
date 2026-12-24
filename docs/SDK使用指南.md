@@ -16,6 +16,11 @@
 | `business/chatroom` | 群资料、成员与公告查询，成员管理和群设置 |
 | `business/favorite` | 收藏空间查询、内容同步与管理 |
 | `business/label` | 联系人标签查询与管理 |
+| `business/miniapp` | 小程序登录、数据、手机号、头像与授权 |
+| `business/moments` | 朋友圈查询、发布、评论、操作与同步 |
+| `business/official` | 公众号关注、授权与文章操作 |
+| `business/payment` | 银行卡、收款与红包操作 |
+| `business/user` | 当前账号资料、安全、二维码与运动上报 |
 | `session` | `Ability.Acquire(ctx, target, ttl)`、`Renew(ctx, id, ttl)` 返回 `(*types/session.Lease, error)`；`Release(ctx, id) error` |
 | `capability` | `Ability.Call(ctx, *types/capability.Request) (*types/capability.Result, error)`；`MaxPayloadBytes` |
 | `types/plugin` | `Metadata`、`Descriptor`、`Subscription`、`SubscribeMode` |
@@ -26,7 +31,7 @@
 | `types/cdn` | 聊天/记录与朋友圈上传元数据、上传结果及下载媒体参数 |
 | `types/contact` | `Contact` 及联系人类型数据；`Added`、`Updated`、`Removed` 事件载荷 |
 | `types/chatroom` | `Member`、`MemberRole`、`Announcement`；群入退群、资料、成员和公告事件载荷 |
-| `types/favorite`、`types/label` | 收藏空间、收藏内容和联系人标签公共数据 |
+| `types/favorite`、`types/label`、`types/miniapp`、`types/moments`、`types/official`、`types/payment`、`types/user` | 对应业务域的公共请求与结果数据 |
 | `types/session` | `Lease`，包含 `ID`、`Target`、`ExpiresAt` |
 | `types/capability` | `Spec`、`Request`、`Result` |
 | `topic` | `MessageAll`、`MessageText`、`SystemStart`、`ContactUpdated`、`ChatroomMemberJoined` 等主题常量及 `Match` |
@@ -38,6 +43,8 @@
 本轮涉及的消息和收藏业务参数由下游 Core 校验，SDK/RPC 保留必要结构检查并透传参数及下游错误；配置与命令的 `validate` 标签仍由 SDK 执行。
 
 收藏能力同样透传收藏 ID、分享会话与 ID、CDN 资源 ID/MD5 和空集合等业务值，由下游 Core 实现决定其校验和状态错误。SDK 仍会检查返回值等 RPC 契约，例如下游不得以 nil 结果冒充成功。
+
+公开业务能力严格对应 frame 已使用的 Core 业务接口。`login`、`sync`、`report` 属于 frame 生命周期或内部链路，不声明为插件能力；`about`、`keeper`、`verify` 等 Core 内部服务同样不对外声明。收藏与朋友圈能力中的 `Sync` 是各自业务域的分页查询方法，不是独立的 `sync` 服务。
 
 `session` 和 `capability` 已提供可注入的公共接口，由共享 `frame.Services` 管理租约与全局能力路由，无需 frame 逐个提供这两类业务实现。跨进程错误直接使用 `google.golang.org/grpc/codes` 和 `status`，不使用另一套 SDK 错误分类。
 
@@ -383,6 +390,20 @@ func SaveImage(ctx context.Context, cdn cdnability.Ability, destination io.Write
 }
 ```
 
+### 其余业务能力
+
+新增业务能力沿用各域的 Core 操作名，并在插件结构体中声明对应导出字段：
+
+- `miniapp.Ability`：小程序登录、运行时、数据操作、手机号、头像、使用记录和授权
+- `moments.Ability`：时间线、用户页、详情、发布、评论、操作、同步、删除和隐私
+- `official.Ability`：公众号关注、取消关注、A8Key、JSAPI、OAuth 和文章阅读点赞
+- `payment.Ability`：银行卡列表、收款二维码、收款和红包
+- `user.Ability`：当前账号资料、头像、二维码、隐私、微信号、安全设备和运动上报
+
+朋友圈发布使用 `cdn.Ability.UploadMomentsImage` 或 `UploadMomentsVideo` 取得的媒体 URL，再填写 `moments.PostParams.ImagesURL`、`VideoURL` 和 `CoverURL`，不在发布 RPC 内嵌大媒体。`user.Ability.UploadAvatar` 与 `miniapp.Ability.UploadAvatarImg` 接收图片字节；Core 对头像有大小和格式限制，调用方应避免传入超大图片。其他参数的普通业务校验仍由 frame 和 Core 执行，SDK 只检查空参数、空列表元素和缺失结果等 RPC 契约。
+
+登录、同步和上报服务不通过业务能力调用。账号状态由 `types/system` 事件和生命周期提供，消息及其他资料变化由事件订阅提供；插件不应自行启动这些服务。
+
 ## 4. 配置发现与纯数据限制
 
 ### 命名字段与匿名嵌入
@@ -399,7 +420,7 @@ type embeddedExample struct {
 
 匿名配置通过 `&embeddedExample{Config: config}` 传入，可直接访问 `instance.Snapshot` 和 `instance.Update(...)`。无论使用哪种形式，句柄都必须由 `NewConfig` 成功构造，不能使用 nil 或 `&plugin.Config[settings]{}`。每个插件最多一个句柄；导出的命名字段和匿名嵌入可以二选一，不能同时放两个。
 
-发现和注入只扫描插件结构体的直接字段，不递归扫描嵌套业务对象。能力字段也可命名或匿名，但必须是可设置的导出字段，且类型精确对应 `cdn.Ability`、`message.Ability`、`contact.Ability`、`chatroom.Ability`、`favorite.Ability`、`label.Ability`、`session.Ability`、`capability.Ability`；自行扩展的接口不会按其方法集合自动注入。多个 `Ability` 匿名嵌入会发生字段名冲突，应改用不同命名字段。
+发现和注入只扫描插件结构体的直接字段，不递归扫描嵌套业务对象。能力字段也可命名或匿名，但必须是可设置的导出字段，且类型精确对应 `cdn.Ability`、`message.Ability`、`contact.Ability`、`chatroom.Ability`、`favorite.Ability`、`label.Ability`、`miniapp.Ability`、`moments.Ability`、`official.Ability`、`payment.Ability`、`user.Ability`、`session.Ability`、`capability.Ability`；自行扩展的接口不会按其方法集合自动注入。多个 `Ability` 匿名嵌入会发生字段名冲突，应改用不同命名字段。
 
 ### NewConfig 的返回值
 
@@ -540,7 +561,7 @@ frame 分别调用 `client.Observe(ctx, event) error` 和 `client.Consume(ctx, e
 
 ## 8. frame 初始化与单连接管理
 
-`frame.NewServices(implementations ...any) (*Services, error)` 在 frame 启动时调用一次，所有插件共用同一个 `*Services`。它识别 CDN、消息、联系人、群、收藏和标签六类 `business/*` 接口，一个对象可以实现多个接口；重复注册同一接口返回 `codes.AlreadyExists`，nil 或没有实现任何支持接口的对象返回 `codes.InvalidArgument`。业务实现可能被多个插件同时调用，存在共享可变状态时由实现按实际需要保护。
+`frame.NewServices(implementations ...any) (*Services, error)` 在 frame 启动时调用一次，所有插件共用同一个 `*Services`。它识别 CDN、消息、联系人、群、收藏、标签、小程序、朋友圈、公众号、支付和当前账号十一类 `business/*` 接口，一个对象可以实现多个接口；重复注册同一接口返回 `codes.AlreadyExists`，nil 或没有实现任何支持接口的对象返回 `codes.InvalidArgument`。业务实现可能被多个插件同时调用，存在共享可变状态时由实现按实际需要保护。
 
 `frame.Open(ctx context.Context, path string, services *Services, callbacks Callbacks) (*Client, error)` 启动进程、读取描述并注册到共享服务集，不隐式加载或启用业务。服务集自动维护全局能力索引和租约，不能为每个插件重新构造。典型顺序如下：
 
@@ -643,7 +664,7 @@ func StartPlugin(ctx context.Context, path string, services *frame.Services, cal
 }
 ```
 
-CDN、消息、联系人、群、收藏和标签业务可以由不同对象实现，再以 `[]any` 传入；也可以只传一个同时实现多个接口的对象。没有平台业务依赖时可不传业务实现，`NewServices()` 仍提供内置租约和插件能力路由。不要传未实现的 nil 占位。
+各业务域可以由不同对象实现，再以 `[]any` 传入；也可以只传一个同时实现多个接口的对象。没有平台业务依赖时可不传业务实现，`NewServices()` 仍提供内置租约和插件能力路由。不要传未实现的 nil 占位。
 
 调用方通过 `client.Describe(ctx)` 取得启动时缓存声明的独立 clone，用于读取订阅、命令、配置模板或建立路由，不重复 RPC。示例在初始化前读取它以判断 `HasConfig`。使用完成后用 `defer func() { _ = client.Close() }()` 释放连接。
 

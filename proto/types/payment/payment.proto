@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package payment;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/payment;paymenttype";
+option (go.lint).all = true;
+
+// 收款参数
+message CollectMoneyParams {
+  string invalid_time = 1; // 收款有效时间
+  string transfer_id = 2; // 转账标识
+  string transaction_id = 3; // 交易标识
+  string to_username = 4; // 收款对象用户名
+}
+
+// 红包详情查询参数
+message QueryHongBaoDetailParams {
+  string native_url = 1; // 红包原始链接
+  string send_username = 2; // 发送者用户名
+}
+
+// 红包列表查询参数
+message QueryHongBaoListParams {
+  string native_url = 1; // 红包原始链接
+  int32 offset = 2; // 列表偏移
+  int32 limit = 3; // 列表长度
+}
+
+// 领取红包参数
+message GrabHongBaoParams {
+  string native_url = 1; // 红包原始链接
+  int32 in_way = 2; // 领取入口
+  string session_username = 3; // 来源会话用户名
+}
+
+// 腾讯支付结果
+message TenPayResult {
+  string text = 1; // 响应文本
+  int32 code = 2; // 平台返回码
+  string message = 3; // 平台消息
+  int32 cgi_cmd = 4; // CGI 命令标识
+  int32 error_type = 5; // 错误类型
+  string error_message = 6; // 错误消息
+}
+
+// 红包结果
+message HongBaoResult {
+  bytes text = 1; // 返回文本
+  int32 code = 2; // 平台返回码
+  string message = 3; // 平台消息
+  int32 cgi_command = 4; // CGI 命令标识
+  int32 error_type = 5; // 错误类型
+  string error_message = 6; // 错误消息
+}
+
+// 收款二维码结果
+message QRCodeResult {
+  string qrcode_url = 1 [(go.field).name = "QRCodeURL"]; // 二维码 URL
+  string qrcode_data = 2 [(go.field).name = "QRCodeData"]; // 二维码数据
+  uint32 expire_time = 3; // 过期时间
+}

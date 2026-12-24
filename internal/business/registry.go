@@ -11,12 +11,22 @@ import (
 	favoriteability "github.com/golemwx/sdk/business/favorite"
 	labelability "github.com/golemwx/sdk/business/label"
 	messageability "github.com/golemwx/sdk/business/message"
+	miniappability "github.com/golemwx/sdk/business/miniapp"
+	momentsability "github.com/golemwx/sdk/business/moments"
+	officialability "github.com/golemwx/sdk/business/official"
+	paymentability "github.com/golemwx/sdk/business/payment"
+	userability "github.com/golemwx/sdk/business/user"
 	cdnadapter "github.com/golemwx/sdk/internal/business/cdn"
 	chatroomadapter "github.com/golemwx/sdk/internal/business/chatroom"
 	contactadapter "github.com/golemwx/sdk/internal/business/contact"
 	favoriteadapter "github.com/golemwx/sdk/internal/business/favorite"
 	labeladapter "github.com/golemwx/sdk/internal/business/label"
 	messageadapter "github.com/golemwx/sdk/internal/business/message"
+	miniappadapter "github.com/golemwx/sdk/internal/business/miniapp"
+	momentsadapter "github.com/golemwx/sdk/internal/business/moments"
+	officialadapter "github.com/golemwx/sdk/internal/business/official"
+	paymentadapter "github.com/golemwx/sdk/internal/business/payment"
+	useradapter "github.com/golemwx/sdk/internal/business/user"
 	"google.golang.org/grpc"
 )
 
@@ -80,6 +90,51 @@ var registrations = []Registration{
 		},
 		RegisterServer: func(server *grpc.Server, implementation any) {
 			labeladapter.Register(server, implementation.(labelability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[miniappability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return miniappadapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			miniappadapter.Register(server, implementation.(miniappability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[momentsability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return momentsadapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			momentsadapter.Register(server, implementation.(momentsability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[officialability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return officialadapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			officialadapter.Register(server, implementation.(officialability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[paymentability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return paymentadapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			paymentadapter.Register(server, implementation.(paymentability.Ability))
+		},
+	},
+	{
+		Interface: reflect.TypeFor[userability.Ability](),
+		NewClient: func(connection grpc.ClientConnInterface) any {
+			return useradapter.NewClient(connection)
+		},
+		RegisterServer: func(server *grpc.Server, implementation any) {
+			useradapter.Register(server, implementation.(userability.Ability))
 		},
 	},
 }

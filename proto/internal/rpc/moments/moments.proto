@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package rpc.moments;
+
+import "internal/patch/go.proto";
+import "types/moments/moments.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/moments;momentsrpc";
+option (go.lint).all = true;
+
+// 朋友圈业务服务
+service Service {
+  rpc Timeline(Timeline.Request) returns (Timeline.Response);
+  rpc UserPage(UserPage.Request) returns (UserPage.Response);
+  rpc Detail(Detail.Request) returns (Detail.Response);
+  rpc Post(Post.Request) returns (Post.Response);
+  rpc Comment(Comment.Request) returns (Comment.Response);
+  rpc Operate(Operate.Request) returns (Operate.Response);
+  rpc Sync(Sync.Request) returns (Sync.Response);
+  rpc Delete(Delete.Request) returns (Delete.Response);
+  rpc SetPrivacy(SetPrivacy.Request) returns (SetPrivacy.Response);
+}
+
+// 获取朋友圈时间线
+message Timeline {
+  message Request {
+    .moments.TimelineParams params = 1; // 查询参数
+  }
+  message Response {
+    .moments.TimelineResult result = 1; // 时间线结果
+  }
+}
+
+// 获取指定用户朋友圈
+message UserPage {
+  message Request {
+    .moments.UserPageParams params = 1; // 查询参数
+  }
+  message Response {
+    .moments.UserPageResult result = 1; // 用户页结果
+  }
+}
+
+// 查询单条朋友圈
+message Detail {
+  message Request {
+    uint64 id = 1; // 朋友圈标识
+  }
+  message Response {
+    .moments.DetailResult result = 1; // 朋友圈详情
+  }
+}
+
+// 发布朋友圈
+message Post {
+  message Request {
+    .moments.PostParams params = 1; // 发布参数
+  }
+  message Response {
+    .moments.PostResult result = 1; // 发布结果
+  }
+}
+
+// 发表评论或点赞
+message Comment {
+  message Request {
+    .moments.CommentParams params = 1; // 互动参数
+  }
+  message Response {
+    .moments.CommentResult result = 1; // 互动结果
+  }
+}
+
+// 批量操作朋友圈
+message Operate {
+  message Request {
+    repeated .moments.Operation operations = 1; // 操作列表
+  }
+  message Response {
+    .moments.OperateResult result = 1; // 操作结果
+  }
+}
+
+// 获取一页朋友圈互动同步
+message Sync {
+  message Request {
+    bytes key = 1; // 上次返回的同步游标
+  }
+  message Response {
+    .moments.SyncResult result = 1; // 同步结果
+  }
+}
+
+// 删除朋友圈
+message Delete {
+  message Request {
+    uint64 id = 1; // 朋友圈标识
+  }
+  message Response {
+    .moments.OperateResult result = 1; // 操作结果
+  }
+}
+
+// 设置朋友圈公开状态
+message SetPrivacy {
+  message Request {
+    uint64 id = 1; // 朋友圈标识
+    bool public = 2; // 是否公开
+  }
+  message Response {
+    .moments.OperateResult result = 1; // 操作结果
+  }
+}

@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+package miniapp;
+
+import "internal/patch/go.proto";
+
+option go_package = "github.com/golemwx/sdk/types/miniapp;miniapptype";
+option (go.lint).all = true;
+
+// 小程序操作结果码
+message Result {
+  int32 code = 1; // 结果码
+  string error = 2; // 错误信息
+}
+
+// 小程序授权范围
+message ScopeInfo {
+  string scope = 1; // 授权范围
+  string description = 2; // 描述
+  int32 auth_state = 3; // 授权状态
+  string extend_desc = 4; // 扩展描述
+  string auth_description = 5; // 授权描述
+}
+
+// 小程序 JS 登录结果
+message JSLoginResult {
+  Result jsapi_result = 1; // JSAPI 结果
+  string code = 2; // 授权码
+  ScopeInfo scope_info = 3; // 授权范围信息
+  string app_name = 4; // 应用名称
+  string app_icon = 5; // 应用图标
+  string open_id = 6; // OpenID
+  string session_key = 7; // 会话密钥
+  string session_ticket = 8; // 会话票据
+  int32 lifespan = 9; // 有效期
+  string state = 10; // 状态
+  string signature = 11; // 签名
+}
+
+// 小程序 JS 操作结果
+message JSOperateResult {
+  Result jsapi_result = 1; // JSAPI 结果
+  bytes data = 2; // 业务数据
+  ScopeInfo scope_info = 3; // 授权范围信息
+  string app_name = 4; // 应用名称
+  string app_icon = 5; // 应用图标
+  string cancel_wording = 6; // 取消文案
+  string allow_wording = 7; // 允许文案
+  string apply_wording = 8; // 申请文案
+}
+
+// 小程序运行时会话
+message RuntimeSession {
+  string session_id = 1; // 会话 ID
+  uint32 expire = 2; // 过期时间
+}
+
+// 获取运行时支付二维码参数
+message SessionQRCodeParams {
+  string app_id = 1; // 小程序标识
+  string session_id = 2; // 运行时会话标识
+  string timestamp = 3; // 签名时间原文
+  string nonce_str = 4; // 签名随机串
+  string package = 5; // 支付包参数
+  string pay_sign = 6; // 支付签名
+}
+
+// 发送验证码结果
+message VerifyCodeSent {
+  uint32 status = 1; // 状态
+}
+
+// 校验或绑定手机号结果
+message VerifyCodeResult {
+  int32 status = 1; // 状态
+  string encrypted_data = 2; // 加密手机号数据
+  string iv = 3; // 加密向量
+  string show_mobile = 4; // 展示手机号
+  string cloud_id = 5; // 云端标识
+}
+
+// 小程序可见手机号
+message PhoneItem {
+  string mobile = 1; // 手机号
+  string show_mobile = 2; // 展示用手机号
+  bool need_auth = 3; // 是否需要授权
+  bool allow_send_sms = 4; // 是否允许发送短信
+  string encrypted_data = 5; // 加密手机号数据
+  string iv = 6; // 加密向量
+  bool is_wechat = 7; // 是否来自微信账号
+  bool is_check = 8; // 是否已通过检查
+}
+
+// 随机头像建议
+message RandomAvatar {
+  string nickname = 1; // 昵称
+  string avatar_url = 2; // 头像 URL
+  string file_key = 3; // 文件 Key
+}
+
+// 上传小程序头像结果
+message AvatarImageResult {
+  string file_key = 1; // 文件 Key
+  string cdn_url = 2 [(go.field).name = "CDNURL"]; // CDN URL
+}
+
+// 小程序使用记录条目
+message UsageItem {
+  string username = 1; // 用户名
+  uint32 update_time = 2; // 更新时间
+  uint32 version_type = 3; // 版本类型
+  int64 order = 4; // 排序值
+  bool is_from_outer = 5; // 是否来自外部
+  string app_desc = 6; // 小程序描述
+}
+
+// 小程序使用记录
+message UsageRecord {
+  Result result = 1; // 业务结果
+  repeated UsageItem star_list = 2; // 收藏列表
+  repeated UsageItem history_list = 3; // 历史列表
+  uint32 status = 4; // 状态
+}
+
+// 用户 OpenID 与资料
+message UserOpenID {
+  string open_id = 1; // OpenID
+  string nickname = 2; // 昵称
+  string avatar_url = 3; // 头像 URL
+  string signature = 4; // 签名
+  uint32 friend_relation = 5; // 好友关系
+}
+
+// 第三方 SDK 授权参数
+message OauthSdkAppParams {
+  string app_id = 1; // 小程序标识
+  int32 avatar_id = 2; // 头像标识
+  string state = 3; // 授权状态原文
+  string package_name = 4; // 应用包名
+}
+
+// 第三方 SDK 授权确认结果
+message SDKAuthResult {
+  string redirect_url = 1; // 重定向 URL
+  string token = 2; // 授权令牌
+  string user_confirm_redirect_url = 3; // 用户确认重定向 URL
+  string user_confirm_wording = 4; // 用户确认文案
+}
+
+// 第三方应用授权参数
+message ThirdAppGrantParams {
+  string app_id = 1; // 小程序标识
+  string url = 2; // 授权地址
+}

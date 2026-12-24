@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package rpc.official;
+
+import "internal/patch/go.proto";
+import "types/official/official.proto";
+
+option go_package = "github.com/golemwx/sdk/internal/rpc/official;officialrpc";
+option (go.lint).all = true;
+
+// 公众号业务服务
+service Service {
+  rpc Follow(Follow.Request) returns (Follow.Response);
+  rpc Quit(Quit.Request) returns (Quit.Response);
+  rpc MpGetA8Key(MpGetA8Key.Request) returns (MpGetA8Key.Response);
+  rpc JSAPIPreVerify(JSAPIPreVerify.Request) returns (JSAPIPreVerify.Response);
+  rpc OauthAuthorize(OauthAuthorize.Request) returns (OauthAuthorize.Response);
+  rpc ReadArticle(ReadArticle.Request) returns (ReadArticle.Response);
+  rpc LikeArticle(LikeArticle.Request) returns (LikeArticle.Response);
+}
+
+// 关注公众号
+message Follow {
+  message Request {
+    string username = 1; // 公众号用户名
+  }
+  message Response {
+    .official.VerifyResult result = 1; // 关注结果
+  }
+}
+
+// 取消关注公众号
+message Quit {
+  message Request {
+    string username = 1; // 公众号用户名
+  }
+  message Response {
+    .official.OperateResult result = 1; // 操作结果
+  }
+}
+
+// 获取公众号 A8Key
+message MpGetA8Key {
+  message Request {
+    string url = 1; // 公众号页面地址
+  }
+  message Response {
+    .official.A8KeyResult result = 1; // A8Key 结果
+  }
+}
+
+// 预验证公众号 JSAPI
+message JSAPIPreVerify {
+  message Request {
+    .official.JSAPIPreVerifyParams params = 1; // 预验证参数
+  }
+  message Response {
+    .official.JSAPIPreVerifyResult result = 1; // 预验证结果
+  }
+}
+
+// 发起公众号 OAuth 授权
+message OauthAuthorize {
+  message Request {
+    .official.OAuthParams params = 1; // 授权参数
+  }
+  message Response {
+    .official.OAuthResult result = 1; // 授权结果
+  }
+}
+
+// 上报公众号文章阅读
+message ReadArticle {
+  message Request {
+    string url = 1; // 文章地址
+  }
+  message Response {
+    .official.ArticleResult result = 1; // 操作结果
+  }
+}
+
+// 点赞公众号文章
+message LikeArticle {
+  message Request {
+    string url = 1; // 文章地址
+  }
+  message Response {
+    .official.ArticleResult result = 1; // 操作结果
+  }
+}
