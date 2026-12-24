@@ -19,12 +19,13 @@ import (
 
 // momentsImplementation 记录朋友圈 RPC 参数并返回公开结果
 type momentsImplementation struct {
-	calls     []string // 收到的业务调用
-	id        uint64   // 收到的朋友圈标识
-	key       []byte   // 收到的同步游标
-	public    bool     // 收到的公开状态
-	operation *momentstype.Operation
-	missing   bool // 返回空结果
+	calls            []string // 收到的业务调用
+	id               uint64   // 收到的朋友圈标识
+	key              []byte   // 收到的同步游标
+	public           bool     // 收到的公开状态
+	objectCreateTime int64    // 收到的朋友圈创建时间
+	operation        *momentstype.Operation
+	missing          bool // 返回空结果
 }
 
 // Timeline 返回时间线
@@ -58,7 +59,12 @@ func (implementation *momentsImplementation) Post(ctx context.Context, params *m
 // Comment 返回评论结果
 func (implementation *momentsImplementation) Comment(ctx context.Context, params *momentstype.CommentParams) (*momentstype.CommentResult, error) {
 	implementation.calls = append(implementation.calls, "Comment")
-	return &momentstype.CommentResult{Object: &momentstype.Object{ID: params.GetID()}}, nil
+	implementation.objectCreateTime = params.GetObjectCreateTime()
+	return &momentstype.CommentResult{Object: &momentstype.Object{
+		ID:         params.GetID(),
+		CreateTime: params.GetObjectCreateTime(),
+		Comments:   []*momentstype.CommentInfo{{CreateTime: params.GetObjectCreateTime()}},
+	}}, nil
 }
 
 // Operate 返回操作结果
@@ -145,8 +151,16 @@ func TestMomentsServiceBoundary(test *testing.T) {
 	if err != nil || posted.GetObject().GetDescriptionXML() != "content" {
 		test.Fatalf("朋友圈发布未传递：%v %v", posted, err)
 	}
-	commented, err := client.Comment(ctx, &momentstype.CommentParams{ID: 7, Content: "comment"})
-	if err != nil || commented.GetObject().GetID() != 7 {
+	commentCreateTime := int64(1)<<40 + 12345
+	commented, err := client.Comment(ctx, &momentstype.CommentParams{
+		ID:               7,
+		Content:          "comment",
+		ObjectCreateTime: commentCreateTime,
+	})
+	if err != nil || commented.GetObject().GetID() != 7 ||
+		implementation.objectCreateTime != commentCreateTime ||
+		commented.GetObject().GetCreateTime() != commentCreateTime ||
+		commented.GetObject().GetComments()[0].GetCreateTime() != commentCreateTime {
 		test.Fatalf("朋友圈评论未传递：%v %v", commented, err)
 	}
 	operation := &momentstype.Operation{ID: 8, Type: 2, Extend: []byte{1}}

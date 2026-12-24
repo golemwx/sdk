@@ -58,7 +58,7 @@ message CommentParams {
   string receiver_nickname = 7; // 回复接收者昵称
   int32 reply_comment_id = 8; // 被回复评论标识
   uint64 reply_comment_id2 = 9; // 第二个回复标识
-  int32 object_create_time = 10; // 朋友圈创建时间
+  int64 object_create_time = 10; // 朋友圈创建时间，Unix 秒，可从 Object.create_time 获取，可省略
 }
 
 // 朋友圈操作参数
@@ -83,7 +83,7 @@ message CommentInfo {
   uint32 source = 3; // 来源
   uint32 type = 4; // 类型
   string content = 5; // 内容
-  uint32 create_time = 6; // 创建时间
+  int64 create_time = 6; // 创建时间，Unix 秒
   int32 comment_id = 7; // 评论标识
   int32 reply_comment_id = 8; // 回复评论标识
   string reply_username = 9; // 回复用户名
@@ -118,7 +118,7 @@ message Object {
   uint64 id = 1; // 标识
   string username = 2; // 用户名
   string nickname = 3; // 昵称
-  uint32 create_time = 4; // 创建时间
+  int64 create_time = 4; // 创建时间，Unix 秒
   string description_xml = 5; // 对象 XML 描述
   uint32 like_flag = 6; // 点赞标志
   uint32 like_count = 7; // 点赞数量

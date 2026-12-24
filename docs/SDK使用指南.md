@@ -402,6 +402,8 @@ func SaveImage(ctx context.Context, cdn cdnability.Ability, destination io.Write
 
 朋友圈发布使用 `cdn.Ability.UploadMomentsImage` 或 `UploadMomentsVideo` 取得的媒体 URL，再填写 `moments.PostParams.ImagesURL`、`VideoURL` 和 `CoverURL`，不在发布 RPC 内嵌大媒体。`user.Ability.UploadAvatar` 与 `miniapp.Ability.UploadAvatarImg` 接收图片字节；Core 对头像有大小和格式限制，调用方应避免传入超大图片。其他参数的普通业务校验仍由 frame 和 Core 执行，SDK 只检查空参数、空列表元素和缺失结果等 RPC 契约。
 
+朋友圈评论入参 `CommentParams.object_create_time` 与结果字段 `CommentInfo.create_time`、`Object.create_time` 均为 Unix 秒的 `int64`，可表达完整 Unix 时间范围；`object_create_time` 可省略，填写时取对应朋友圈的 `Object.create_time`。
+
 登录、同步和上报服务不通过业务能力调用。账号状态由 `types/system` 事件和生命周期提供，消息及其他资料变化由事件订阅提供；插件不应自行启动这些服务。
 
 ## 4. 配置发现与纯数据限制
@@ -561,7 +563,7 @@ frame 分别调用 `client.Observe(ctx, event) error` 和 `client.Consume(ctx, e
 
 ## 8. frame 初始化与单连接管理
 
-`frame.NewServices(implementations ...any) (*Services, error)` 在 frame 启动时调用一次，所有插件共用同一个 `*Services`。它识别 CDN、消息、联系人、群、收藏、标签、小程序、朋友圈、公众号、支付和当前账号十一类 `business/*` 接口，一个对象可以实现多个接口；重复注册同一接口返回 `codes.AlreadyExists`，nil 或没有实现任何支持接口的对象返回 `codes.InvalidArgument`。业务实现可能被多个插件同时调用，存在共享可变状态时由实现按实际需要保护。
+`frame.NewServices(implementations ...any) (*Services, error)` 在 frame 启动时调用一次，所有插件共用同一个 `*Services`。它识别 CDN、消息、联系人、群、收藏、标签、小程序、朋友圈、公众号、支付和当前账号十一类 `business/*` 接口；方法名与签名互不冲突的接口可以由同一个对象实现，但 `moments.Ability` 与 `user.Ability` 都声明了 `SetPrivacy`，签名分别为 `(ctx, id uint64, public bool)` 和 `(ctx, function, value int32)`，必须拆分为不同对象。重复注册同一接口返回 `codes.AlreadyExists`，nil 或没有实现任何支持接口的对象返回 `codes.InvalidArgument`。业务实现可能被多个插件同时调用，存在共享可变状态时由实现按实际需要保护。
 
 `frame.Open(ctx context.Context, path string, services *Services, callbacks Callbacks) (*Client, error)` 启动进程、读取描述并注册到共享服务集，不隐式加载或启用业务。服务集自动维护全局能力索引和租约，不能为每个插件重新构造。典型顺序如下：
 
@@ -664,7 +666,7 @@ func StartPlugin(ctx context.Context, path string, services *frame.Services, cal
 }
 ```
 
-各业务域可以由不同对象实现，再以 `[]any` 传入；也可以只传一个同时实现多个接口的对象。没有平台业务依赖时可不传业务实现，`NewServices()` 仍提供内置租约和插件能力路由。不要传未实现的 nil 占位。
+各业务域可以由不同对象实现，再以 `[]any` 传入；方法名与签名互不冲突的接口（如 `cdn.Ability` 与 `message.Ability`）也可以由同一个对象实现后只传一次。存在同名方法的接口必须按实际签名判断：`moments.Ability.SetPrivacy(ctx, id uint64, public bool)` 与 `user.Ability.SetPrivacy(ctx, function, value int32)` 签名不同，Go 无法由同一类型同时实现，必须拆分给两个对象并分别传入；即使同名方法签名相同，只要业务语义不同也应按接口拆开实现。没有平台业务依赖时可不传业务实现，`NewServices()` 仍提供内置租约和插件能力路由。不要传未实现的 nil 占位。
 
 调用方通过 `client.Describe(ctx)` 取得启动时缓存声明的独立 clone，用于读取订阅、命令、配置模板或建立路由，不重复 RPC。示例在初始化前读取它以判断 `HasConfig`。使用完成后用 `defer func() { _ = client.Close() }()` 释放连接。
 

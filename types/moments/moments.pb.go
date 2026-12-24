@@ -369,7 +369,7 @@ type CommentParams struct {
 	ReceiverNickname string                 `protobuf:"bytes,7,opt,name=receiver_nickname,json=receiverNickname,proto3" json:"receiver_nickname,omitempty"`     // 回复接收者昵称
 	ReplyCommentID   int32                  `protobuf:"varint,8,opt,name=reply_comment_id,json=replyCommentId,proto3" json:"reply_comment_id,omitempty"`        // 被回复评论标识
 	ReplyCommentID2  uint64                 `protobuf:"varint,9,opt,name=reply_comment_id2,json=replyCommentId2,proto3" json:"reply_comment_id2,omitempty"`     // 第二个回复标识
-	ObjectCreateTime int32                  `protobuf:"varint,10,opt,name=object_create_time,json=objectCreateTime,proto3" json:"object_create_time,omitempty"` // 朋友圈创建时间
+	ObjectCreateTime int64                  `protobuf:"varint,10,opt,name=object_create_time,json=objectCreateTime,proto3" json:"object_create_time,omitempty"` // 朋友圈创建时间，Unix 秒，可从 Object.create_time 获取，可省略
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -467,7 +467,7 @@ func (x *CommentParams) GetReplyCommentID2() uint64 {
 	return 0
 }
 
-func (x *CommentParams) GetObjectCreateTime() int32 {
+func (x *CommentParams) GetObjectCreateTime() int64 {
 	if x != nil {
 		return x.ObjectCreateTime
 	}
@@ -612,7 +612,7 @@ type CommentInfo struct {
 	Source          uint32                 `protobuf:"varint,3,opt,name=source,proto3" json:"source,omitempty"`                                             // 来源
 	Type            uint32                 `protobuf:"varint,4,opt,name=type,proto3" json:"type,omitempty"`                                                 // 类型
 	Content         string                 `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`                                            // 内容
-	CreateTime      uint32                 `protobuf:"varint,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`                   // 创建时间
+	CreateTime      int64                  `protobuf:"varint,6,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`                   // 创建时间，Unix 秒
 	CommentID       int32                  `protobuf:"varint,7,opt,name=comment_id,json=commentId,proto3" json:"comment_id,omitempty"`                      // 评论标识
 	ReplyCommentID  int32                  `protobuf:"varint,8,opt,name=reply_comment_id,json=replyCommentId,proto3" json:"reply_comment_id,omitempty"`     // 回复评论标识
 	ReplyUsername   string                 `protobuf:"bytes,9,opt,name=reply_username,json=replyUsername,proto3" json:"reply_username,omitempty"`           // 回复用户名
@@ -690,7 +690,7 @@ func (x *CommentInfo) GetContent() string {
 	return ""
 }
 
-func (x *CommentInfo) GetCreateTime() uint32 {
+func (x *CommentInfo) GetCreateTime() int64 {
 	if x != nil {
 		return x.CreateTime
 	}
@@ -921,7 +921,7 @@ type Object struct {
 	ID                uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`                                                           // 标识
 	Username          string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`                                                // 用户名
 	Nickname          string                 `protobuf:"bytes,3,opt,name=nickname,proto3" json:"nickname,omitempty"`                                                // 昵称
-	CreateTime        uint32                 `protobuf:"varint,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`                         // 创建时间
+	CreateTime        int64                  `protobuf:"varint,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`                         // 创建时间，Unix 秒
 	DescriptionXML    string                 `protobuf:"bytes,5,opt,name=description_xml,json=descriptionXml,proto3" json:"description_xml,omitempty"`              // 对象 XML 描述
 	LikeFlag          uint32                 `protobuf:"varint,6,opt,name=like_flag,json=likeFlag,proto3" json:"like_flag,omitempty"`                               // 点赞标志
 	LikeCount         uint32                 `protobuf:"varint,7,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`                            // 点赞数量
@@ -1003,7 +1003,7 @@ func (x *Object) GetNickname() string {
 	return ""
 }
 
-func (x *Object) GetCreateTime() uint32 {
+func (x *Object) GetCreateTime() int64 {
 	if x != nil {
 		return x.CreateTime
 	}
@@ -1998,7 +1998,7 @@ const file_types_moments_moments_proto_rawDesc = "" +
 	"\x10reply_comment_id\x18\b \x01(\x05R\x0ereplyCommentId\x12*\n" +
 	"\x11reply_comment_id2\x18\t \x01(\x04R\x0freplyCommentId2\x12,\n" +
 	"\x12object_create_time\x18\n" +
-	" \x01(\x05R\x10objectCreateTime\"G\n" +
+	" \x01(\x03R\x10objectCreateTime\"G\n" +
 	"\tOperation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\rR\x04type\x12\x16\n" +
@@ -2014,7 +2014,7 @@ const file_types_moments_moments_proto_rawDesc = "" +
 	"\x06source\x18\x03 \x01(\rR\x06source\x12\x12\n" +
 	"\x04type\x18\x04 \x01(\rR\x04type\x12\x18\n" +
 	"\acontent\x18\x05 \x01(\tR\acontent\x12\x1f\n" +
-	"\vcreate_time\x18\x06 \x01(\rR\n" +
+	"\vcreate_time\x18\x06 \x01(\x03R\n" +
 	"createTime\x12\x1d\n" +
 	"\n" +
 	"comment_id\x18\a \x01(\x05R\tcommentId\x12(\n" +
@@ -2048,7 +2048,7 @@ const file_types_moments_moments_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x1a\n" +
 	"\bnickname\x18\x03 \x01(\tR\bnickname\x12\x1f\n" +
-	"\vcreate_time\x18\x04 \x01(\rR\n" +
+	"\vcreate_time\x18\x04 \x01(\x03R\n" +
 	"createTime\x12'\n" +
 	"\x0fdescription_xml\x18\x05 \x01(\tR\x0edescriptionXml\x12\x1b\n" +
 	"\tlike_flag\x18\x06 \x01(\rR\blikeFlag\x12\x1d\n" +

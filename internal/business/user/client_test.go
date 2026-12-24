@@ -19,9 +19,11 @@ import (
 // userImplementation 记录当前账号 RPC 参数并返回公开结果
 type userImplementation struct {
 	calls    []string // 收到的业务调用
+	function int32    // 收到的隐私项
 	image    []byte   // 收到的头像数据
 	missing  bool     // 返回空结果
 	nickname *string  // 收到的昵称
+	value    int32    // 收到的隐私值
 }
 
 // GetProfile 返回当前账号资料
@@ -56,7 +58,8 @@ func (implementation *userImplementation) GetQRCode(ctx context.Context, style u
 // SetPrivacy 返回隐私设置结果
 func (implementation *userImplementation) SetPrivacy(ctx context.Context, function, value int32) (*usertype.OperateResult, error) {
 	implementation.calls = append(implementation.calls, "SetPrivacy")
-	return &usertype.OperateResult{Code: function + value}, nil
+	implementation.function, implementation.value = function, value
+	return &usertype.OperateResult{Code: function, Count: uint32(value)}, nil
 }
 
 // SetAlias 返回微信号设置结果
@@ -138,7 +141,9 @@ func TestUserServiceBoundary(test *testing.T) {
 	if err != nil || qrcode.GetStyle() != 2 || string(qrcode.GetImage()) != "qr" {
 		test.Fatalf("当前账号二维码未传递：%v %v", qrcode, err)
 	}
-	if result, err := client.SetPrivacy(ctx, 2, 3); err != nil || result.GetCode() != 5 {
+	if result, err := client.SetPrivacy(ctx, 7, 11); err != nil ||
+		result.GetCode() != 7 || result.GetCount() != 11 ||
+		implementation.function != 7 || implementation.value != 11 {
 		test.Fatalf("当前账号隐私设置未传递：%v %v", result, err)
 	}
 	if result, err := client.SetAlias(ctx, "alias"); err != nil || result == nil {
@@ -156,6 +161,29 @@ func TestUserServiceBoundary(test *testing.T) {
 	}
 	if len(implementation.calls) != 9 {
 		test.Fatalf("当前账号业务方法未全部调用：%v", implementation.calls)
+	}
+}
+
+// TestUserSetPrivacyArgumentOrder 验证隐私设置的两个整型参数不会对调
+func TestUserSetPrivacyArgumentOrder(test *testing.T) {
+	implementation := &userImplementation{}
+	client := connectUserService(test, implementation)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	for _, scenario := range []struct {
+		function int32 // 隐私项
+		value    int32 // 隐私值
+	}{
+		{function: 2, value: 9},
+		{function: 9, value: 2},
+	} {
+		result, err := client.SetPrivacy(ctx, scenario.function, scenario.value)
+		if err != nil || result.GetCode() != scenario.function || result.GetCount() != uint32(scenario.value) ||
+			implementation.function != scenario.function || implementation.value != scenario.value {
+			test.Fatalf("当前账号隐私设置参数顺序未保持：function=%d value=%d result=%v err=%v 收到=(%d,%d)",
+				scenario.function, scenario.value, result, err, implementation.function, implementation.value)
+		}
 	}
 }
 

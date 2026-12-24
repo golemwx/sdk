@@ -87,7 +87,7 @@ go build -o hello.exe .
 
 收藏能力的标识、分享接收者和 CDN 摘要等平台业务参数由下游 Core 实现校验，SDK/RPC 保留传输结构并透传请求与业务错误。
 
-frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的 CDN、消息、联系人、群、收藏、标签、小程序、朋友圈、公众号、支付和当前账号十一类业务接口，再把同一个服务集传给所有插件的 `Open`。一个对象可以实现多个业务接口；服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
+frame 启动时调用一次 `NewServices(implementations ...any) (*Services, error)`，传入实际实现的 CDN、消息、联系人、群、收藏、标签、小程序、朋友圈、公众号、支付和当前账号十一类业务接口，再把同一个服务集传给所有插件的 `Open`。方法名与签名互不冲突的业务接口可以由同一个对象实现；`moments.Ability` 与 `user.Ability` 的 `SetPrivacy` 签名不同，必须拆分为不同对象。服务集自动管理全局能力索引与会话租约。每个连接的 `Callbacks` 只包含 `SaveConfig`、`BeforeApply`、`AfterApply`。
 
 插件业务能力只覆盖 frame 已接入 Core 的公开业务域。`login`、`sync`、`report` 是 frame 自身生命周期或内部链路，不声明为插件能力；插件通过生命周期和事件订阅获得所需状态与消息，不直接启动登录、同步或上报服务。业务域已有的 `Favorite.Sync`、`Moments.Sync` 是分页查询方法，不是独立的 `sync` 服务能力。`about`、`keeper`、`verify` 等 Core 内部服务也不对外声明。
 
